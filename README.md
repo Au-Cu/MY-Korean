@@ -2,9 +2,13 @@
 
 **面向 aespa 粉丝 MY 的韩语学习网站。** 从演唱会上的问候、互动和安可学起，练习把单词和语法连成能听懂、会使用的句子。
 
-[在线学习](https://yuniverse-my-korean.pages.dev/) · [下载离线版](https://github.com/Au-Cu/MY-Korean/releases/latest/download/MY-Korean.html) · [版本记录](https://github.com/Au-Cu/MY-Korean/releases)
+[免登录备用站](https://au-cu.github.io/MY-Korean/) · [账号同步版](https://yuniverse-my-korean.pages.dev/) · [下载离线版](https://github.com/Au-Cu/MY-Korean/releases/latest/download/MY-Korean.html) · [版本记录](https://github.com/Au-Cu/MY-Korean/releases)
 
 本项目由粉丝独立制作，未经 aespa 或 SM Entertainment 官方授权或背书。
+
+## v1.1.0 · 59 节课
+
+第 2、7 课可练习 아요 / 어요 与过去式的选择。第 43–59 课为独立音变单元，含口盖音化、连音、鼻音化、流音化、紧音化和送气化等。点例句中的韩语可查词卡。备用站使用浏览器本地存储，在共享设备上请勿录入私人内容。
 
 ## 从哪里开始
 

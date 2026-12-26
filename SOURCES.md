@@ -41,3 +41,8 @@
 ## TOPIK 备考 · 2026-12-16
 对照 [国立国际教育院等级表](https://www.niied.go.kr/web/niied/contents/niied_topik) 分列纸笔与机考。原创分级题 48 道，按学习难度分组，无官方等级校准。听力使用合成发音。写作参照 [TOPIK II 官方写作指南](https://exam.topik.go.kr/nasdata/webnas/raonkeditordata/uploadId/2024/02/20240227_175504804_07236.pdf)，图表数据虚构，范文原创。未实现主观题评分。
 第 64、83、91 届每届四个官网入口，已检查公开试题数据文件题量为 I 听力 30、阅读 40，II 听力和阅读各 50。合计 510 道外链题，需联网在官网练习。未逐题验证官网播放器。成绩需另行录入，写作指南不充当各届写作卷。浏览器本地保留各科成绩、写作草稿和最近答题正误。
+## 发音与语法 · v1.1.0
+
+第 43–59 课按收音、连音、同化、紧音化、送气化、音的增添和连锁变化组织。方括号是教学用宽式标音，省略音长和大部分可选异读。朗读采用词语原拼写生成的合成语音，不代表每种地区口音或每个允许的读法。
+
+参考韩国国立国语院对[标准发音法第 17 条的说明](https://www.korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=&pageIndex=1&qna_seq=311921)、[第 29 条的说明](https://www.korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=216&pageIndex=2&qna_seq=320110)及 [How to Study Korean 不规则活用讲解](https://www.howtostudykorean.com/unit1/unit-1-lessons-1-8/unit-1-lesson-7/)。

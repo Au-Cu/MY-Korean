@@ -43,8 +43,8 @@ assert(api.practicePage().includes('听音辨词'));
 assert.equal(api.state.answered,false);
 click({practiceMode:'live'});
 html=api.practicePage();
-assert(html.includes('现场候选辨句') && html.includes('data-live-audio') && html.includes('合成对照'));
-assert(html.includes('成员、内容与音质未经听辨'));
+assert(html.includes('现场辨句') && html.includes('data-live-audio') && html.includes('合成对照'));
+assert(!html.includes('成员、内容与音质未经听辨'));
 for(const question of api.state.questions){
   assert.equal(new Set(question.options.map(i=>ctx.autoConcertExamples[i].zh)).size,4);
 }
@@ -57,3 +57,4 @@ assert(api.practicePage().includes('现场音频已关闭'));
 assert(api.practicePage().includes('合成对照'));
 assert(!api.practicePage().includes('data-live-audio'));
 console.log('Word, sentence and live-candidate listening modes, distinct answers and feedback passed');
+

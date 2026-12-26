@@ -45,3 +45,11 @@ for(const i of [39,40,41]){
  assert(api.writingFeedback(i,model).includes('已找到'));
 }
 
+assert.equal(course.filter(c=>c.soundUnit).length,17);
+for(const c of course.filter(c=>c.soundUnit)){
+ for(const [ko,rr,zh,pr] of c.vocab)assert(/^[가-힣· ]+$/.test(pr),ko);
+ assert.equal(c.options[c.answer],'['+c.vocab[1][3]+']');
+ assert.equal(new Set(c.options).size,c.options.length);
+}
+for(const i of [1,6])assert(course[i].rule.includes('ㅏ')||course[i].detail.includes('ㅏ'));
+assert(course[47].vocab.some(x=>x[0]==='같이'&&x[3]==='가치'));
