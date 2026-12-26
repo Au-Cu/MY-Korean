@@ -1,0 +1,160 @@
+const words = [
+['인사','안녕하세요','annyeonghaseyo','你好 / 大家好','여러분, 안녕하세요!','yeoreobun, annyeonghaseyo','大家好！'],
+['人和称呼','여러분','yeoreobun','大家、各位','여러분, 보고 싶었어요.','yeoreobun, bogo sipeosseoyo','大家，我想你们了。'],
+['人和称呼','우리','uri','我们；我们的','우리 같이 불러요.','uri gachi bulleoyo','我们一起唱吧。'],
+['人和称呼','마이','mai','MY，aespa 的粉丝名','마이, 사랑해요!','mai, saranghaeyo','MY，我爱你们！'],
+['情绪表达','사랑하다','saranghada','爱','정말 사랑해요.','jeongmal saranghaeyo','真的很爱你们。'],
+['情绪表达','고맙다','gomapda','感谢','항상 고마워요.','hangsang gomawoyo','一直都很感谢你们。'],
+['情绪表达','행복하다','haengbokhada','幸福、开心','오늘 너무 행복해요.','oneul neomu haengbokhaeyo','今天非常幸福。'],
+['情绪表达','좋다','jota','好、喜欢','오늘 기분이 좋아요.','oneul gibuni joayo','今天心情很好。'],
+['情绪表达','보고 싶다','bogo sipda','想念','많이 보고 싶었어요.','mani bogo sipeosseoyo','很想你们。'],
+['情绪表达','기분','gibun','心情','지금 기분이 좋아요.','jigeum gibuni joayo','现在心情很好。'],
+['现场互动','같이','gachi','一起','우리 같이 불러요.','uri gachi bulleoyo','我们一起唱吧。'],
+['现场互动','노래','norae','歌','이 노래 알아요?','i norae arayo','知道这首歌吗？'],
+['现场互动','소리','sori','声音','소리 질러요!','sori jilleoyo','尖叫吧！'],
+['现场互动','응원','eungwon','应援、支持','응원해 줘서 고마워요.','eungwonhae jwoseo gomawoyo','谢谢你们为我们应援。'],
+['现场互动','박수','baksu','掌声','박수 주세요!','baksu juseyo','请给我们掌声！'],
+['现场互动','준비','junbi','准备','준비됐어요?','junbi dwaesseoyo','准备好了吗？'],
+['现场互动','다시','dasi','再一次','다시 불러요.','dasi bulleoyo','再唱一次吧。'],
+['舞台与时间','오늘','oneul','今天','오늘 와 줘서 고마워요.','oneul wa jwoseo gomawoyo','谢谢你们今天来。'],
+['舞台与时间','어제','eoje','昨天','어제보다 텐션이 좋은 것 같아요.','eojeboda tensyeoni joeun geot gatayo','感觉今天的热情比昨天更高。','real'],
+['舞台与时间','지금','jigeum','现在','지금 행복해요.','jigeum haengbokhaeyo','现在很幸福。'],
+['舞台与时间','무대','mudae','舞台、表演','다음 무대도 기대해 주세요.','daeum mudaedo gidaehae juseyo','下一场表演也请期待。'],
+['舞台与时间','다음','daeum','下一个、下次','다음에 또 만나요.','daeume tto mannayo','下次再见。'],
+['舞台与时间','마지막','majimak','最后','마지막 노래예요.','majimak noraeyeyo','是最后一首歌了。'],
+['舞台与时间','시간','sigan','时间','시간이 빨라요.','sigani ppallayo','时间过得真快。'],
+['常用小词','너무','neomu','非常、太','너무 좋아요.','neomu joayo','太好了。'],
+['常用小词','정말','jeongmal','真的','정말 고마워요.','jeongmal gomawoyo','真的很感谢。'],
+['常用小词','많이','mani','很多、非常','많이 보고 싶었어요.','mani bogo sipeosseoyo','非常想念你们。'],
+['常用小词','항상','hangsang','一直、总是','항상 고마워요.','hangsang gomawoyo','一直都很感谢你们。'],
+['常用小词','함께','hamkke','一起','함께 노래해요.','hamkke noraehaeyo','一起唱歌吧。'],
+['常用小词','또','tto','再、又','또 만나요!','tto mannayo','再见！'],
+['现场互动','일어나다','ireonada','起立、站起来','일어나세요.','ireonaseyo','请站起来。','recap'],
+['现场互动','사진','sajin','照片','사진 찍어요.','sajin jjigeoyo','拍照。'],
+['现场互动','찍다','jjikda','拍摄、拍照','사진 찍어요.','sajin jjigeoyo','拍照。']
+];
+const grammar = [
+['礼貌结尾','-아요 / -어요','-ayo / -eoyo','礼貌地说「……」','韩语动词常用的礼貌结尾。听到句尾的 요，通常是对听众礼貌地表达。','좋아요.','joayo','很好 / 喜欢。'],
+['说出心情','-고 싶어요','-go sipeoyo','想要做……','动词词干后加 고 싶어요，表示想做某事。보고 싶어요 字面是「想见」，常表示「想你」。','보고 싶어요.','bogo sipeoyo','想你们。'],
+['回忆与过去','-았어요 / -었어요','-asseoyo / -eosseoyo','过去做了……','句尾出现 았어요 或 었어요，常表示已经发生的事。싶었어요 是「想了 / 想念过」。','보고 싶었어요.','bogo sipeosseoyo','我想你们了。'],
+['邀请一起','-아요 / -어요','-ayo / -eoyo','一起……吧','同样的礼貌结尾，在邀请的语境里也可以表示「一起……吧」。','같이 불러요.','gachi bulleoyo','一起唱吧。'],
+['礼貌请求','-아 / 어 주세요','-a / eo juseyo','请为我做……','动词后接 주세요，是礼貌地请求别人做某事。','기대해 주세요.','gidaehae juseyo','请期待。'],
+['表达感谢','-아 / 어 줘서 고마워요','-a / eo jwoseo gomawoyo','谢谢你为我……','前面是对方为自己做的事，后面用 고마워요 表达感谢。','와 줘서 고마워요.','wa jwoseo gomawoyo','谢谢你们来。'],
+['提出疑问','-아요? / -어요?','-ayo? / -eoyo?','……吗？','礼貌句尾加问号，结合语调和语境就能表示疑问。','이 노래 알아요?','i norae arayo','知道这首歌吗？'],
+['比较与感受','-보다 / -것 같아요','-boda / -geot gatayo','比…… / 感觉好像……','보다 表示比较对象；것 같아요 表示「感觉好像……」。这句话由 Winter 在首尔演唱会上说出。','어제보다 텐션이 좋은 것 같아요.','eojeboda tensyeoni joeun geot gatayo','感觉今天的热情比昨天更高。','real']
+];
+const names={topik:'TOPIK 备考',home:'学习首页',words:'演唱会单词',grammar:'必听语法',practice:'听力练习',system:'系统课程',builder:'造句练习'};
+const source='https://v.daum.net/v/20260808201047522';
+const state={page:'home',category:'全部',search:'',quiz:0,answered:false,questions:[],mode:'concert',unit:null};
+let learned;try{learned=JSON.parse(localStorage.getItem('my-korean-progress')||'[]');if(!Array.isArray(learned))learned=[]}catch(e){learned=[]}
+const $=s=>document.querySelector(s); const content=$('#content');
+function save(){try{localStorage.setItem('my-korean-progress',JSON.stringify(learned))}catch(e){toast('无法保存进度，请检查浏览器的存储设置。')}}
+function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),3200)}
+let currentAudio;
+function speak(text,slow=false){document.querySelectorAll('audio[data-auto-player]').forEach(player=>player.pause());if(currentAudio){currentAudio.pause();currentAudio=null}if('speechSynthesis'in window)speechSynthesis.cancel();const file=recordedSpeech[text];if(file){const player=new Audio(file);currentAudio=player;player.playbackRate=slow?.75:1;player.onerror=()=>toast('音频播放失败，请检查设备声音或网络。');const result=player.play();if(result&&result.catch)result.catch(()=>toast('音频播放失败，请检查设备声音或网络。'));return}if(!('speechSynthesis'in window)){toast('此设备暂不支持该内容的语音播放。');return}const voice=speechSynthesis.getVoices().find(v=>/^ko[-_]/i.test(v.lang));if(!voice){toast('没有找到韩语语音，请在设备或浏览器中安装韩语语音。');return}const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.voice=voice;u.rate=slow?.72:.9;u.onerror=()=>toast('语音播放失败，请检查设备声音设置。');speechSynthesis.speak(u)}
+function audio(text,label='播放韩语发音'){return `<button class="sound" data-speak="${text}" aria-label="${label}" title="${label}">♫</button>`}
+function sourceLine(real){if(real==='recap')return `<span>官方影像文字记录 · 成员未注明 · 合成发音</span><a href="https://stadium.seoul.go.kr/archives/7373" target="_blank" rel="noopener noreferrer">查看原始记录 ↗</a>`;return real?`<span>报道引述 · Winter · 合成发音</span><a href="${source}" target="_blank" rel="noopener noreferrer">查看报道出处 ↗</a>`:'<span>AI 编写 · 演唱会语境</span><span>合成发音</span>'}
+function learnedId(type,i){return `${type}-${i}`}
+function markButton(type,i){let id=learnedId(type,i);return `<button class="mark ${learned.includes(id)?'done':''}" data-mark="${id}">${learned.includes(id)?'✓ 已学过':'＋ 标记学过'}</button>`}
+function heading(kicker,title,desc){return `<div class="page-title"><div class="eyebrow">${kicker}</div><h1>${title}</h1><p>${desc}</p></div>`}
+function home(){let total=words.length+grammar.length;let count=learned.filter(x=>/^(w|g)-\d+$/.test(x)).length;return `<section class="hero"><div class="hero-copy"><div class="eyebrow">A LITTLE CLOSER TO THE STAGE ✳</div><h1>下一次现场，<br><em>听懂每一份心意。</em></h1><p>从一句「好想你」开始，<br>把演唱会里的韩语慢慢听懂。</p><button class="primary" data-go="words">开始学习　✦</button></div><div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="orbit two"></div><div class="disc"></div><span class="spark s1">✳</span><span class="spark s2">✦</span><span class="spark s3">✧</span></div></section><div class="section-head"><div><h2>从这里开始</h2><p>为演唱会准备的韩语，一点一点来。</p></div><span class="eyebrow">YOUR LEARNING PATH</span></div><div class="path-grid"><div class="path-card" role="button" tabindex="0" data-go="words"><div class="path-icon lav">▧</div><span class="count">${words.length} 个单词</span><h3>演唱会单词</h3><p>先认识现场最常听到的词</p></div><div class="path-card" role="button" tabindex="0" data-go="grammar"><div class="path-icon pink">✦</div><span class="count">${grammar.length} 个句型</span><h3>必听语法</h3><p>把熟悉的单词连成一句话</p></div><div class="path-card" role="button" tabindex="0" data-go="practice"><div class="path-icon blue">♫</div><span class="count">随时练习</span><h3>听力练习</h3><p>闭上眼睛，试试能听懂多少</p></div></div><div class="section-head"><div><h2>今天也向舞台靠近一点</h2><p>你的专属学习记录</p></div></div><div class="home-grid"><div class="panel"><div class="panel-label">A PHRASE FOR YOU　✦</div><div class="featured"><div><h3>보고 싶었어요.</h3><div class="roman">bogo sipeosseoyo</div><div class="meaning">想你们了。</div></div>${audio('보고 싶었어요.','播放例句发音')}</div><div class="source-line">AI 编写 · 演唱会语境　 /　 合成发音</div></div><div class="panel"><div class="panel-label">YOUR PROGRESS</div><div class="progress-top"><strong>${count} <span>/ ${total}</span></strong><span>已标记学过</span></div><div class="progress-bar"><i style="width:${Math.min(100,count/total*100)}%"></i></div><div class="progress-copy">每学会一个词、一种句型，<br>就离听懂现场更近一步。</div></div></div>`}
+function wordsPage(){let cats=['全部','人和称呼','情绪表达','现场互动','舞台与时间','常用小词','인사'];let shown=words.map((w,i)=>({w,i})).filter(({w})=>(state.category==='全部'||w[0]===state.category)&&w.join(' ').toLowerCase().includes(state.search.toLowerCase()));return `${heading('CONCERT VOCABULARY','演唱会单词','先听懂关键词，再把它们放进简单的句子里。')}<div class="note">♫ 点击音符播放韩语合成发音。罗马字仅供入门辅助，请以韩语发音为准；使用预录制的合成语音。</div>${autoExampleControls()}<div class="toolbar"><div class="tabs">${cats.map(c=>`<button class="tab ${state.category===c?'selected':''}" data-category="${c}">${c==='인사'?'问候':c}</button>`).join('')}</div><input class="search" type="search" placeholder="搜索韩语、中文或读音" aria-label="搜索单词" value="${state.search.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"></div><div class="cards">${shown.length?shown.map(({w,i})=>`<article class="lesson-card"><div class="card-top"><div><span class="tag">${w[0]==='인사'?'问候':w[0]}</span><h2>${w[1]}</h2><div class="roman">${w[2]}</div><div class="translation">${w[3]}</div></div>${audio(w[1],'播放单词发音')}</div><div class="example"><div><p class="kr">${w[4]}</p><p class="roman">${w[5]}</p><p class="zh">${w[6]}</p></div>${audio(w[4],'播放例句发音')}</div><div class="card-foot">${sourceLine(w[7])}</div>${renderAutoExamples('word',w[1])}<div>${markButton('w',i)}</div></article>`).join(''):'<div class="empty">没有找到相关单词，换个关键词试试。</div>'}</div>`}
+function grammarPage(){return `${heading('KOREAN SENTENCE PATTERNS','必听语法','不用先背复杂规则，先从现场常听到的句尾开始。')}<div class="note">先听句尾，再结合前面的关键词理解整句话。例句均可点击播放韩语合成发音。</div>${autoExampleControls()}<div class="cards">${grammar.map((g,i)=>`<article class="lesson-card"><div class="card-top"><div><span class="tag">${g[0]}</span><h2>${g[1]}</h2><div class="roman">${g[2]}</div><div class="translation">${g[3]}</div></div></div><p class="explain">${g[4]}</p><div class="example"><div><p class="kr">${g[5]}</p><p class="roman">${g[6]}</p><p class="zh">${g[7]}</p></div>${audio(g[5],'播放语法例句发音')}</div><div class="card-foot">${sourceLine(g[8])}</div>${renderAutoExamples('grammar',i)}<div>${markButton('g',i)}</div></article>`).join('')}</div>`}
+/* d3-array 3.2.4, src/shuffle.js (ISC), adapted for offline use.
+Copyright 2010-2023 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+*/
+const shuffle = (() => {
+function shuffler(random) {
+  return function shuffle(array, i0 = 0, i1 = array.length) {
+    let m = i1 - (i0 = +i0);
+    while (m) {
+      const i = random() * m-- | 0, t = array[m + i0];
+      array[m + i0] = array[i + i0];
+      array[i + i0] = t;
+    }
+    return array;
+  };
+}
+  const shuffleInPlace = shuffler(Math.random);
+  return a => shuffleInPlace([...a]);
+})();
+let practiceMode='word';
+function practicePool(){
+  if(practiceMode!=='live')return words;
+  return (Array.isArray(window.autoConcertExamples)?window.autoConcertExamples:[]).filter(x=>
+    x && typeof x.text==='string' && typeof x.roman==='string' && typeof x.zh==='string' && x.zh &&
+    /^live-audio\/[a-f0-9]{64}\.wav$/.test(x.audio) && /^live-audio\/[a-f0-9]{64}\.mp3$/.test(x.standard_audio));
+}
+function practiceDetails(item){
+  if(practiceMode==='live')return {text:item.text,roman:item.roman,meaning:item.zh};
+  const base=practiceMode==='sentence'?4:1;
+  return {text:item[base],roman:item[base+1],meaning:item[base+2]};
+}
+function practiceEscape(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function resetQuiz(){
+  const pool=practicePool();
+  state.questions=shuffle(pool.map((_,i)=>i)).slice(0,5).map(i=>{
+    const used=new Set([practiceDetails(pool[i]).meaning]), choices=[];
+    for(const j of shuffle(pool.map((_,n)=>n).filter(n=>n!==i))){
+      const value=practiceDetails(pool[j]).meaning;
+      if(!used.has(value)){used.add(value);choices.push(j)}
+      if(choices.length===3)break;
+    }
+    return {i,options:shuffle([i,...choices])};
+  });
+  state.quiz=0;state.answered=false;
+}
+function practicePage(){
+  if(!state.questions.length)resetQuiz();
+  const sentence=practiceMode==='sentence',live=practiceMode==='live',pool=practicePool();
+  const liveEnabled=typeof window.autoLiveAudioEnabled==='function' && window.autoLiveAudioEnabled();
+  const modes=`<div class="builder-controls practice-modes" aria-label="听力练习类型"><button data-practice-mode="word" class="${practiceMode==='word'?'selected':''}" aria-pressed="${practiceMode==='word'}">听单词</button><button data-practice-mode="sentence" class="${sentence?'selected':''}" aria-pressed="${sentence}">听整句</button><button data-practice-mode="live" class="${live?'selected':''}" aria-pressed="${live}">听现场候选</button></div>`;
+  const intro=heading('LISTENING PRACTICE','听力练习',sentence||live?'听一听，选出整句的意思。':'听一听，选出单词的意思。');
+  if(live && new Set(pool.map(x=>x.zh)).size<4)return `${intro}${modes}<div class="note">可用现场候选不足，暂时无法生成选择题。</div>`;
+  if(state.quiz>=state.questions.length)return `${intro}${modes}<div class="quiz-box"><div class="quiz-prompt"><div class="path-icon lav" style="margin:0 auto">✦</div><h2>这一组练习完成了！</h2><p class="progress-copy">再听一次，熟悉的声音会越来越多。</p><button class="primary" data-reset>再练一组</button></div></div>`;
+  const q=state.questions[state.quiz],item=pool[q.i],prompt=practiceDetails(item).text;
+  const player=live?`<div class="auto-audio-row practice-listening-audio">${liveEnabled?`<label>现场候选<audio data-auto-player data-live-audio controls preload="none" src="${item.audio}"></audio></label>`:'<span class="small-note">现场音频已关闭</span>'}<label>合成对照<audio data-auto-player controls preload="none" src="${item.standard_audio}"></audio></label></div>`:`${audio(prompt,'播放题目')} <button class="text-button" data-slow="${prompt}">慢速播放</button>`;
+  const note=live?'现场候选和文字由机器筛选，成员、内容与音质未经听辨，可能有噪声或错误。':'听力使用预录制的韩语合成语音。如果没有声音，请检查设备音量。';
+  return `${intro}<div class="note">${note}</div>${modes}${live?autoExampleControls():''}<div class="quiz-box"><div class="quiz-meta"><span>${live?'现场候选辨句':sentence?'听音辨句':'听音辨词'}</span><span>${state.quiz+1} / ${state.questions.length}</span></div><div class="progress-bar"><i style="width:${state.quiz/state.questions.length*100}%"></i></div><div class="quiz-prompt"><div class="eyebrow">LISTEN & CHOOSE</div><h2>你听到了什么？</h2>${player}</div><div class="quiz-options">${q.options.map(i=>`<button class="option" data-answer="${i}">${practiceEscape(practiceDetails(pool[i]).meaning)}</button>`).join('')}</div><div class="feedback" aria-live="polite"></div><div class="quiz-actions"><button class="text-button" data-reset>重新开始</button><button class="primary" data-next hidden>下一题</button></div></div>`;
+}
+function render(){content.innerHTML=state.page==='topik'?examPage():state.page==='system'?systemPage():state.page==='builder'?builderPage():state.page==='home'?home():state.page==='words'?wordsPage():state.page==='grammar'?grammarPage():practicePage();document.body.dataset.mode=state.mode;document.querySelector('.mobile-brand').dataset.go=state.mode==='system'?'system':'home';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===state.mode));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page));$('#breadcrumb').textContent=names[state.page];document.title=names[state.page]+' · MY 한국어'}
+function go(page){state.page=page;state.unit=null;state.category='全部';state.search='';render();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,[data-go]');if(!el)return;
+  if(el.dataset.go||el.dataset.page){go(el.dataset.go||el.dataset.page);return}
+  if(el.dataset.practiceMode!==undefined){
+    if(['word','sentence','live'].includes(el.dataset.practiceMode) && el.dataset.practiceMode!==practiceMode){practiceMode=el.dataset.practiceMode;resetQuiz();render()}
+    return;
+  }
+  if(el.dataset.speak){speak(el.dataset.speak);return}
+  if(el.dataset.slow){speak(el.dataset.slow,true);return}
+  if(el.dataset.category){state.category=el.dataset.category;render();return}
+  if(el.dataset.mark){const id=el.dataset.mark;learned=learned.includes(id)?learned.filter(x=>x!==id):[...learned,id];save();render();return}
+  if(el.hasAttribute('data-reset')){resetQuiz();render();return}
+  if(el.hasAttribute('data-next')){state.quiz++;state.answered=false;render();return}
+  if(el.dataset.answer!==undefined&&!state.answered){
+    state.answered=true;
+    const q=state.questions[state.quiz],chosen=Number(el.dataset.answer),detail=practiceDetails(practicePool()[q.i]);
+    document.querySelectorAll('.option').forEach(b=>{b.disabled=true;if(Number(b.dataset.answer)===q.i)b.classList.add('correct')});
+    if(chosen!==q.i)el.classList.add('wrong');
+    $('.feedback').textContent=(chosen===q.i?'答对了！':'再记一次：')+detail.text+'（'+detail.roman+'）· '+detail.meaning;
+    $('[data-next]').hidden=false;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.matches('.search')){let pos=e.target.selectionStart;state.search=e.target.value;render();let input=$('.search');input.focus();try{input.setSelectionRange(pos,pos)}catch(_){}}});document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-go]')){e.preventDefault();go(e.target.dataset.go)}});
+
+
+
+

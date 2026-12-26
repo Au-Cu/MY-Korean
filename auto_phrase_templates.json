@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "description": "由人编写释义和学习提示的常见短句；仅在已登记的巡演来源出现完整精确匹配时尝试自动接入，仍为未听辨候选。",
+  "max_per_template": 2,
+  "templates": [
+    {"id":"hello", "text":"안녕하세요.", "roman":"annyeonghaseyo", "zh":"大家好。", "tip":"안녕하세요 是礼貌的问候。", "word_targets":["안녕하세요"], "grammar_targets":[], "course_targets":[]},
+    {"id":"hello-everyone", "text":"여러분 안녕하세요.", "roman":"yeoreobun annyeonghaseyo", "zh":"大家好。", "tip":"여러분 是“大家”；안녕하세요 是礼貌问候。", "word_targets":["여러분","안녕하세요"], "grammar_targets":[], "course_targets":[]},
+    {"id":"thanks", "text":"감사합니다.", "roman":"gamsahamnida", "zh":"谢谢。", "tip":"감사합니다 与 고마워요 都表示感谢，形式不同；前者更正式。", "word_targets":["고맙다"], "grammar_targets":[], "course_targets":[]},
+    {"id":"thanks-very", "text":"너무 감사합니다.", "roman":"neomu gamsahamnida", "zh":"非常感谢。", "tip":"너무 可表示“非常”；감사합니다 是感谢。", "word_targets":["너무"], "grammar_targets":[], "course_targets":[]},
+    {"id":"thanks-everyone", "text":"여러분 감사합니다.", "roman":"yeoreobun gamsahamnida", "zh":"谢谢大家。", "tip":"여러분 是“大家”；감사합니다 是感谢。", "word_targets":["여러분"], "grammar_targets":[], "course_targets":[]},
+    {"id":"thanks-really", "text":"정말 감사합니다.", "roman":"jeongmal gamsahamnida", "zh":"真的非常感谢。", "tip":"정말 是“真的”；감사합니다 是感谢。", "word_targets":["정말"], "grammar_targets":[], "course_targets":[]},
+    {"id":"thank-you", "text":"고마워요.", "roman":"gomawoyo", "zh":"谢谢。", "tip":"고마워요 来自 고맙다，表示感谢。", "word_targets":["고맙다"], "grammar_targets":[0], "course_targets":[]},
+    {"id":"thank-you-very", "text":"너무 고마워요.", "roman":"neomu gomawoyo", "zh":"非常感谢。", "tip":"너무 是“非常”；고마워요 表示感谢。", "word_targets":["너무","고맙다"], "grammar_targets":[0], "course_targets":[]},
+    {"id":"love", "text":"사랑해요.", "roman":"saranghaeyo", "zh":"爱你们。", "tip":"사랑해요 是 사랑하다（爱）的礼貌说法。", "word_targets":["사랑하다"], "grammar_targets":[0], "course_targets":[]},
+    {"id":"love-everyone", "text":"여러분 사랑해요.", "roman":"yeoreobun saranghaeyo", "zh":"大家，我爱你们。", "tip":"여러분 是“大家”；사랑해요 表示“爱”。", "word_targets":["여러분","사랑하다"], "grammar_targets":[0], "course_targets":[]},
+    {"id":"miss", "text":"보고 싶어요.", "roman":"bogo sipeoyo", "zh":"想你们。", "tip":"보고 싶어요 字面是“想见”，也可以表示想念。", "word_targets":["보고 싶다"], "grammar_targets":[1], "course_targets":[9]},
+    {"id":"missed", "text":"보고 싶었어요.", "roman":"bogo sipeosseoyo", "zh":"之前很想你们。", "tip":"싶었어요 带有过去时；보고 싶었어요 表示之前想念。", "word_targets":["보고 싶다"], "grammar_targets":[2], "course_targets":[6]},
+    {"id":"missed-very", "text":"많이 보고 싶었어요.", "roman":"mani bogo sipeosseoyo", "zh":"之前很想你们。", "tip":"많이 是“很、非常”；싶었어요 带有过去时。", "word_targets":["많이","보고 싶다"], "grammar_targets":[2], "course_targets":[6]},
+    {"id":"happy", "text":"행복해요.", "roman":"haengbokhaeyo", "zh":"很幸福。", "tip":"행복해요 来自 행복하다，表示幸福。", "word_targets":["행복하다"], "grammar_targets":[0], "course_targets":[]},
+    {"id":"happy-very", "text":"너무 행복해요.", "roman":"neomu haengbokhaeyo", "zh":"非常幸福。", "tip":"너무 是“非常”；행복해요 表示幸福。", "word_targets":["너무","행복하다"], "grammar_targets":[0], "course_targets":[]},
+    {"id":"happy-today", "text":"오늘 너무 행복해요.", "roman":"oneul neomu haengbokhaeyo", "zh":"今天非常幸福。", "tip":"오늘 是“今天”；너무 是“非常”；행복해요 表示幸福。", "word_targets":["오늘","너무","행복하다"], "grammar_targets":[0], "course_targets":[]},
+    {"id":"good-very", "text":"너무 좋아요.", "roman":"neomu joayo", "zh":"太好了。", "tip":"좋아요 来自 좋다，可以表示好或喜欢。", "word_targets":["너무","좋다"], "grammar_targets":[0], "course_targets":[]},
+    {"id":"good-really", "text":"정말 좋아요.", "roman":"jeongmal joayo", "zh":"真的很好。", "tip":"정말 是“真的”；좋아요 可以表示好或喜欢。", "word_targets":["정말","좋다"], "grammar_targets":[0], "course_targets":[]},
+    {"id":"meet-again", "text":"다시 만나요.", "roman":"dasi mannayo", "zh":"再见面吧。", "tip":"다시 是“再一次”；만나요 可表示“见面吧”。", "word_targets":["다시"], "grammar_targets":[3], "course_targets":[11]},
+    {"id":"meet-next-time", "text":"다음에 또 만나요.", "roman":"daeume tto mannayo", "zh":"下次再见。", "tip":"다음에 是“下次”；또 是“又、再”。", "word_targets":["다음","또"], "grammar_targets":[3], "course_targets":[11]},
+    {"id":"sing-together", "text":"같이 불러요.", "roman":"gachi bulleoyo", "zh":"一起唱吧。", "tip":"같이 是“一起”；불러요 在这里表示“唱”。", "word_targets":["같이"], "grammar_targets":[3], "course_targets":[11]},
+    {"id":"ready", "text":"준비됐어요?", "roman":"junbi dwaesseoyo", "zh":"准备好了吗？", "tip":"준비 是“准备”；됐어요? 在这里询问是否已经准备好。", "word_targets":["준비"], "grammar_targets":[6], "course_targets":[7]}
+  ]
+}

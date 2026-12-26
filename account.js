@@ -1,0 +1,91 @@
+const elBy=id=>document.getElementById(id);
+async function cloudCall(route,body){
+ const res=await fetch('/api/'+route,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}:{cache:'no-store'});
+ const data=await res.json();
+ if(!res.ok)throw Error(data.error||'同步失败');
+ return data;
+}
+const accountStore=(()=>{
+ let user,writing=false,failed=false,timer;
+ const values=new Map(),revs=new Map(),pending=new Set();
+ const notice=s=>elBy('sync').textContent=s;
+ async function flush(){
+  if(writing||failed||!pending.size)return;
+  writing=true;
+  try{
+   while(pending.size){
+    const key=pending.values().next().value,value=values.get(key);
+    const result=await cloudCall('save',{owner:user.id,key,value,rev:revs.get(key)||0});
+    revs.set(key,result.rev);
+    if(values.get(key)===value)pending.delete(key);
+   }
+   notice(user.name+' · 已同步');
+  }catch(err){
+   if(/刷新|切换|格式/.test(err.message)){failed=true;notice(err.message+'，未同步');}
+   else{notice('未同步 · 正在重试');setTimeout(flush,4000)}
+  }finally{writing=false}
+ }
+ async function init(){
+  const data=await cloudCall('me');
+  user=data.user;
+  for(const r of data.records){values.set(r.name,r.value);revs.set(r.name,r.revision)}
+  notice(user.name+' · 已同步');
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else cloudCall('me').then(d=>{
+   if(d.user.id!==user.id)location.reload();
+   else if(!writing&&!pending.size&&d.records.some(r=>r.revision!==revs.get(r.name)))location.reload();
+  }).catch(()=>notice('连接中断，请重新登录'))});
+  window.addEventListener('beforeunload',e=>{if(pending.size){flush();e.preventDefault();e.returnValue=''}});
+  for(const src of courseFiles)await new Promise((ok,no)=>{const script=document.createElement('script');script.src=src;script.onload=ok;script.onerror=no;document.body.append(script)});
+ }
+ return {init,getItem:k=>values.get(k)??null,setItem(k,v){
+  if(values.get(k)===v)return;
+  values.set(k,String(v));pending.add(k);notice('保存中…');clearTimeout(timer);
+  if(k.includes('essay'))timer=setTimeout(flush,450);else flush();
+ },async logout(){
+  if(pending.size&&!confirm('还有未同步的修改。确定放弃这些修改并退出吗？'))return;
+  pending.clear();await cloudCall('logout',{});location.replace('/');
+ }};
+})();
+function bookIds(){
+ try{return JSON.parse(accountStore.getItem('my-book')||'[]').filter(id=>/^[wgc]-\d+$/.test(id))}catch{return []}
+}
+function bookButton(id){return '<button class="bookbtn" data-book="'+id+'">'+(bookIds().includes(id)?'已加入学习集 ✓':'＋ 加入学习集')+'</button>'}
+function showBook(){
+ const list=elBy('list');list.replaceChildren();
+ for(const id of bookIds()){
+  const [kind,n]=id.split('-'),item=({w:words,g:grammar,c:course})[kind][n];if(!item)continue;
+  const row=document.createElement('p'),open=document.createElement('button'),remove=document.createElement('button');
+  open.textContent=kind==='c'?item.title:item[1]+' · '+item[3];
+  open.onclick=()=>{elBy('book').close();if(kind==='c'){state.mode='system';state.unit=+n;state.page='system';render();window.scrollTo(0,0)}else{
+   state.mode='concert';go(kind==='w'?'words':'grammar');document.querySelector('[data-book="'+id+'"]')?.closest('article')?.scrollIntoView({block:'center'});
+  }};
+  remove.textContent='移除';remove.dataset.book=id;row.append(open,remove);list.append(row);
+ }
+ if(!list.children.length)list.textContent='在单词、语法或课程练习处点「加入学习集」。';
+ if(!elBy('book').open)elBy('book').showModal();
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+if(elBy('login')){
+ let signup=false;
+ elBy('switchLogin').onclick=()=>{
+  signup=!signup;elBy('password').autocomplete=signup?'new-password':'current-password';
+  elBy('submitLogin').textContent=signup?'创建账号并开始学习':'登录';
+  elBy('switchLogin').textContent=signup?'已有账号？登录':'第一次来？创建账号';elBy('message').textContent='';
+ };
+ elBy('login').onsubmit=async e=>{
+  e.preventDefault();elBy('submitLogin').disabled=true;
+  try{await cloudCall(signup?'register':'login',{name:elBy('username').value,password:elBy('password').value});location.replace('/')}
+  catch(err){elBy('message').textContent=err.message;elBy('submitLogin').disabled=false}
+ };
+}else{
+ elBy('exit').onclick=()=>accountStore.logout().catch(()=>alert('未退出，请检查连接。'));
+ elBy('closebook').onclick=()=>elBy('book').close();
+ elBy('mybook').onclick=showBook;
+ document.addEventListener('click',e=>{
+  const id=e.target.dataset?.book;if(!id)return;
+  const ids=bookIds();accountStore.setItem('my-book',JSON.stringify(ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]));
+  for(const b of document.querySelectorAll('.bookbtn'))if(b.dataset.book===id)b.outerHTML=bookButton(id);
+  if(elBy('book').open)showBook();
+ });
+ accountStore.init().catch(()=>{elBy('sync').textContent='加载失败，请刷新或重新登录'});
+}
