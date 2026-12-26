@@ -12,7 +12,7 @@ Korean-offline.html
 *.sqlite*
 *.db
 
-MY-korean.html
+MY-Korean.html
 
 .openai/
 dist/live-audio/*.wav

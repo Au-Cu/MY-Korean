@@ -12,5 +12,5 @@ html=html.replace(/<script src="([\w-]+\.js)"><\/script>/g,(_,file)=>{
  require('vm').createScript(s);
  return '<script>'+s.replace(/<\/script/gi,'<\\/script')+'</script>';
 });
-fs.writeFileSync(path.join(__dirname,'MY-korean.html'),html);
+fs.writeFileSync(path.join(__dirname,'MY-Korean.html'),html);
 console.log('offline audio',Object.keys(data).length);

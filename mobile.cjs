@@ -5,7 +5,7 @@ const p=spawn(process.execPath,['preview.cjs','--mobile'],{cwd:__dirname,env:{..
 p.stdout.once('data',chunk=>{
  const url=chunk.toString().trim();
  const labels=['学习软件','素材审核','下载离线学习版'];
- const links=['','review.html','MY-korean.html'].map((suffix,i)=>{
+ const links=['','review.html','MY-Korean.html'].map((suffix,i)=>{
   const qr=new QR(-1,1);qr.addData(url+suffix);qr.make();
   const n=qr.getModuleCount();let blocks='';
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))blocks+='M'+x+' '+y+'h1v1h-1z';

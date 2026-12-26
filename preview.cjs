@@ -28,7 +28,7 @@ const server = http.createServer((req,res) => {
   if(mobile)name=name.slice(prefix.length-1)||'index.html';
   if(name.split("/").some(x=>x===".."||x===".")){res.writeHead(404);return res.end()}
   const review=mobile && (name==='review.html'||/^(?:results\/(?:[\w.-]+\/){1,3}draft_clips|speaker_contexts\/[\w-]+)\/[\w.-]+\.wav$/.test(name));
-  const offline=mobile&&name==='MY-korean.html';
+  const offline=mobile&&name==='MY-Korean.html';
   if (!allowed(name)&&!review&&!offline) { res.writeHead(404); return res.end('Not found'); }
   const base=review?research:offline?__dirname:root;
   const file = path.resolve(base, name);
@@ -36,7 +36,7 @@ const server = http.createServer((req,res) => {
   fs.stat(file, (err, stat) => {
     if (err || !stat.isFile()) { res.writeHead(404); return res.end('Not found'); }
     const headers = {'Content-Type':types[path.extname(file)], 'Accept-Ranges':'bytes'};
-    if(offline)headers['Content-Disposition']='attachment; filename="MY-korean.html"';
+    if(offline)headers['Content-Disposition']='attachment; filename="MY-Korean.html"';
     if(mobile && name.endsWith('.html') && /\bgzip\b/.test(req.headers['accept-encoding']||'')&&!req.headers.range){
       res.writeHead(200,{'Content-Type':headers['Content-Type'],'Content-Encoding':'gzip','Vary':'Accept-Encoding',...(offline?{'Content-Disposition':headers['Content-Disposition']}:{})});
       if(req.method==='HEAD')return res.end();
