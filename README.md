@@ -1,8 +1,17 @@
 # MY 한국어
 
-[在线学习](https://my-concert-korean-study.my-concert-korean.workers.dev/) · [GitHub](https://github.com/Au-Cu/MY-korean)
+**面向 aespa 粉丝 MY 的韩语学习网站。** 从演唱会上的问候、互动和安可学起，练习把单词和语法连成能听懂、会使用的句子。
 
-手机和电脑均可使用的韩语学习应用，提供演唱会速成、系统课程、TOPIK 练习和个人学习集。
+[在线学习](https://my-concert-korean-study.my-concert-korean.workers.dev/) · [下载离线版](https://github.com/Au-Cu/MY-korean/releases/latest/download/MY-korean.html) · [版本记录](https://github.com/Au-Cu/MY-korean/releases)
+
+本项目由粉丝独立制作，未经 aespa 或 SM Entertainment 官方授权或背书。
+
+## 从哪里开始
+
+- **准备看演唱会**　选「演唱会速成」，先听韩语，再看中文释义和语法拆解。部分例句来自 aespa 现场录像的机器转写，可能有误。
+- **从零系统学**　选「系统学习」，从韩文字母开始，逐步练习造句和 TOPIK 听力、阅读与写作。
+- **在手机和电脑间切换**　在线版可用同一账号同步个人学习集、进度和错题。不同账号的数据相互独立。
+- **离线使用**　下载 `MY-korean.html`，用浏览器打开即可学习。朗读已内嵌，进度保存在当前浏览器，外部真题和视频链接仍需联网。
 
 ## 本地学习
 
