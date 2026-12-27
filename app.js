@@ -59,7 +59,7 @@ function markButton(type,i){let id=learnedId(type,i);return `<button class="mark
 function heading(kicker,title,desc){return `<div class="page-title"><div class="eyebrow">${kicker}</div><h1>${title}</h1><p>${desc}</p></div>`}
 function home(){let total=words.length+grammar.length;let count=learned.filter(x=>/^(w|g)-\d+$/.test(x)).length;return `<section class="hero"><div class="hero-copy"><div class="eyebrow">A LITTLE CLOSER TO THE STAGE ✳</div><h1>下一次现场，<br><em>听懂每一份心意。</em></h1><p>从一句「好想你」开始，<br>把演唱会里的韩语慢慢听懂。</p><button class="primary" data-go="words">开始学习　✦</button></div><div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="orbit two"></div><div class="disc"></div><span class="spark s1">✳</span><span class="spark s2">✦</span><span class="spark s3">✧</span></div></section><div class="section-head"><div><h2>从这里开始</h2><p>为演唱会准备的韩语，一点一点来。</p></div><span class="eyebrow">YOUR LEARNING PATH</span></div><div class="path-grid"><div class="path-card" role="button" tabindex="0" data-go="words"><div class="path-icon lav">▧</div><span class="count">${words.length} 个单词</span><h3>演唱会单词</h3><p>先认识现场最常听到的词</p></div><div class="path-card" role="button" tabindex="0" data-go="grammar"><div class="path-icon pink">✦</div><span class="count">${grammar.length} 个句型</span><h3>必听语法</h3><p>把熟悉的单词连成一句话</p></div><div class="path-card" role="button" tabindex="0" data-go="practice"><div class="path-icon blue">♫</div><span class="count">随时练习</span><h3>听力练习</h3><p>闭上眼睛，试试能听懂多少</p></div></div><div class="section-head"><div><h2>今天也向舞台靠近一点</h2><p>你的专属学习记录</p></div></div><div class="home-grid"><div class="panel"><div class="panel-label">A PHRASE FOR YOU　✦</div><div class="featured"><div><h3>보고 싶었어요.</h3><div class="roman">bogo sipeosseoyo</div><div class="meaning">想你们了。</div></div>${audio('보고 싶었어요.','播放例句发音')}</div><div class="source-line">AI 编写 · 演唱会语境　 /　 合成发音</div></div><div class="panel"><div class="panel-label">YOUR PROGRESS</div><div class="progress-top"><strong>${count} <span>/ ${total}</span></strong><span>已标记学过</span></div><div class="progress-bar"><i style="width:${Math.min(100,count/total*100)}%"></i></div><div class="progress-copy">每学会一个词、一种句型，<br>就离听懂现场更近一步。</div></div></div>`}
 function wordsPage(){let cats=['全部','人和称呼','情绪表达','现场互动','舞台与时间','常用小词','인사'];let shown=words.map((w,i)=>({w,i})).filter(({w})=>(state.category==='全部'||w[0]===state.category)&&w.join(' ').toLowerCase().includes(state.search.toLowerCase()));return `${heading('CONCERT VOCABULARY','演唱会单词','先听懂关键词，再把它们放进简单的句子里。')}<div class="note">点韩语单词查看词卡，点 ♫ 听发音。</div>${autoExampleControls()}<div class="toolbar"><div class="tabs">${cats.map(c=>`<button class="tab ${state.category===c?'selected':''}" data-category="${c}">${c==='인사'?'问候':c}</button>`).join('')}</div><input class="search" type="search" placeholder="搜索韩语、中文或读音" aria-label="搜索单词" value="${state.search.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"></div><div class="cards">${shown.length?shown.map(({w,i})=>`<article class="lesson-card"><div class="card-top"><div><span class="tag">${w[0]==='인사'?'问候':w[0]}</span><h2>${w[1]}</h2><div class="roman">${w[2]}</div><div class="translation">${w[3]}</div></div>${audio(w[1],'播放单词发音')}</div><div class="example"><div><p class="kr">${w[4]}</p><p class="roman">${w[5]}</p><p class="zh">${w[6]}</p></div>${audio(w[4],'播放例句发音')}</div><div class="card-foot">${sourceLine(w[7])}</div>${renderAutoExamples('word',w[1])}<div>${markButton('w',i)}</div></article>`).join(''):'<div class="empty">没有找到相关单词，换个关键词试试。</div>'}</div>`}
-function grammarPage(){return `${heading('KOREAN SENTENCE PATTERNS','必听语法','不用先背复杂规则，先从现场常听到的句尾开始。')}<div class="note">先听句尾，再结合前面的关键词理解整句话。例句均可点击播放韩语合成发音。</div>${autoExampleControls()}<div class="cards">${grammar.map((g,i)=>`<article class="lesson-card"><div class="card-top"><div><span class="tag">${g[0]}</span><h2>${g[1]}</h2><div class="roman">${g[2]}</div><div class="translation">${g[3]}</div></div></div><p class="explain">${g[4]}</p><div class="example"><div><p class="kr">${g[5]}</p><p class="roman">${g[6]}</p><p class="zh">${g[7]}</p></div>${audio(g[5],'播放语法例句发音')}</div><div class="card-foot">${sourceLine(g[8])}</div>${renderAutoExamples('grammar',i)}<div>${markButton('g',i)}</div></article>`).join('')}</div>`}
+function grammarPage(){return `${heading('KOREAN SENTENCE PATTERNS','必听语法','不用先背复杂规则，先从现场常听到的句尾开始。')}<div class="note">先听句尾，再结合前面的关键词理解整句话。例句均可点击播放韩语合成发音。</div>${autoExampleControls()}<div class="cards">${grammar.map((g,i)=>`<article class="lesson-card"><div class="card-top"><div><span class="tag">${g[0]}</span><h2>${g[1]}</h2><div class="roman">${g[2]}</div><div class="translation">${g[3]}</div></div></div>${concertRule(i,g[4])}<div class="example"><div><p class="kr">${g[5]}</p><p class="roman">${g[6]}</p><p class="zh">${g[7]}</p></div>${audio(g[5],'播放语法例句发音')}</div><div class="card-foot">${sourceLine(g[8])}</div>${renderAutoExamples('grammar',i)}<div>${markButton('g',i)}</div></article>`).join('')}</div>`}
 /* d3-array 3.2.4, src/shuffle.js (ISC), adapted for offline use.
 Copyright 2010-2023 Mike Bostock
 
@@ -158,3 +158,27 @@ document.addEventListener('input',e=>{if(e.target.matches('.search')){let pos=e.
 
 
 
+function concertRule(i,detail){
+ const cards=[
+  ['去掉 다，找最后的元音',['ㅏ、ㅗ','加 아요 → 좋아요，가 + 아요 → 가요'],['其他规则元音','加 어요 → 먹어요'],['하다 类','改成 해요 → 기대해요']],
+  ['词干后直接接 고 싶어요',['想见','보다 → 보고 싶어요'],['想吃','먹다 → 먹고 싶어요'],['问对方','보고 싶어요?（想见吗？）']],
+  ['说已经发生的事',['ㅏ、ㅗ','加 았어요 → 갔어요'],['其他规则元音','加 었어요 → 먹었어요'],['하다 类','变成 했어요']],
+  ['邀请对方一起做',['ㅏ、ㅗ','같이 가요（一起去吧）'],['其他规则元音','같이 먹어요（一起吃吧）'],['르 不规则','부르다 去 ㅡ，前一音节补 ㄹ，부 的 ㅜ 选 러 → 같이 불러요']],
+  ['请对方做一件事',['ㅏ、ㅗ','아 주세요 → 앉아 주세요'],['其他规则元音','어 주세요 → 읽어 주세요'],['하다 类','해 주세요 → 기대해 주세요']],
+  ['谢谢对方做了某件事',['ㅏ、ㅗ','오 + 아 → 와 줘서 고마워요'],['其他规则元音','읽어 줘서 고마워요'],['하다 类','응원해 줘서 고마워요']],
+  ['礼貌式配合语调提问',['ㅏ、ㅗ','알다 → 알아요?（知道吗？）'],['其他规则元音','먹다 → 먹어요?（吃吗？）'],['하다 类','준비하다 → 준비해요?（做准备吗？）']],
+  ['先找比较基准，再听判断',['基准 + 보다','어제보다（比昨天）'],['形容词 + 것 같아요','无收音加 ㄴ，普通收音加 은，ㄹ 换成 ㄴ → 좋은 것 같아요'],['描述正在做的事','用 는 → 노래하는 것 같아요。ㄹ 遇 ㄴ 脱落，如 살다 → 사는 것 같아요']]
+ ];
+ const [title,...rows]=cards[i];
+ return rulePanel({title,rows},[detail]);
+}
+function rulePanel(guide,details=[],i=-1){
+ const {title,rows,note}=guide;
+ const lines=details.filter(Boolean).flatMap(t=>t.match(/[^。；]+[。；]?/g)||[]).filter(t=>t.trim());
+ const label=i>=42?'读音对照':i>=0?'用法对照':'句型拆解';
+ const mark=t=>t.replace(/\[[가-힣ㄱ-ㅎː /]+\]/g,x=>'<b class="rule-reading" lang="ko">'+x+'</b>');
+ return `<section class="rule-sheet"><div class="panel-label">${label}</div><h2>${title}</h2>
+ <dl class="rule-grid ${i===42?'final-sounds':''}">${rows.map(([when,how])=>`<div class="rule-pair"><dt>${mark(when)}</dt><dd>${mark(how)}</dd></div>`).join('')}</dl>
+ ${note?'<aside>'+mark(note)+'</aside>':''}
+ ${lines.length?'<details><summary>更多例子和用法</summary><ul>'+lines.map(t=>'<li>'+mark(t)+'</li>').join('')+'</ul></details>':''}</section>`
+}
