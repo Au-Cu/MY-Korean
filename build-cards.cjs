@@ -4,6 +4,7 @@ const cards=Object.fromEntries(vocab.map(([w,...rest])=>[w,rest])),index={};
 for(const [w,rr,cn,...f] of lines('card-words.txt'))cards[w]=[rr,cn,...f];
 for(const [w,...forms] of lines('card-forms.txt'))cards[w].push(...forms);
 for(const [w,[rr,cn,...forms]] of Object.entries(cards)){
+ if(forms.some(f=>/[一-龥]/.test(f)))throw Error('中文混入变形栏 '+w);
  index[w]=w;
  for(const f of forms)index[f]=w;
 }
