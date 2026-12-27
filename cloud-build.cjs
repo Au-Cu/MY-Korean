@@ -29,6 +29,12 @@ put('style.css',read('style.css')+`
 .cloudbar button,#book button,.bookbtn{background:#fff;border:1px solid #d7d0f5;color:#5433b1;padding:9px 12px;border-radius:12px;cursor:pointer}
 #book{margin:auto;max-width:92vw;max-height:80dvh}#book::backdrop{background:#17133077}
 #book p{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
+.rule-pair:has(.rule-save){position:relative;padding-right:46px;min-height:48px}
+.rule-pair .rule-save{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;margin:0;padding:0;border:0;background:transparent;color:#6546ad;font-size:21px}
+.rule-pair .rule-save[aria-pressed=true]{color:#267450}
+.rule-pair:focus-within{background:#ede8ff}
+#book p button:first-child{text-align:left;overflow-wrap:anywhere}
+#book p button:last-child{flex:none}
 #sync{overflow-wrap:anywhere}.bookbtn{margin:4px 8px 4px 0}
 @media(min-width:901px){.cloudbar{margin-left:238px}}
 `);

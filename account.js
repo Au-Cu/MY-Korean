@@ -47,21 +47,28 @@ const accountStore=(()=>{
  }};
 })();
 function bookIds(){
- try{return JSON.parse(accountStore.getItem('my-book')||'[]').filter(id=>/^[wgc]-\d+$/.test(id))}catch{return []}
+ try{return JSON.parse(accountStore.getItem('my-book')||'[]').filter(id=>/^(?:[wgc]-\d+|r-\d+-\d+)$/.test(id))}catch{return []}
 }
-function bookButton(id){return '<button class="bookbtn" data-book="'+id+'">'+(bookIds().includes(id)?'已加入学习集 ✓':'＋ 加入学习集')+'</button>'}
+function bookButton(id){
+ if(id.startsWith('r-')){
+  const saved=bookIds().includes(id);
+  return `<button type="button" class="bookbtn rule-save" data-book="${id}" aria-pressed="${saved}" aria-label="${saved?'从学习集移除此条':'单条加入学习集'}" title="${saved?'移除':'加入学习集'}">${saved?'✓':'＋'}</button>`;
+ }
+ return '<button class="bookbtn" data-book="'+id+'">'+(bookIds().includes(id)?'已加入学习集 ✓':'＋ 加入学习集')+'</button>'}
 function showBook(){
  const list=elBy('list');list.replaceChildren();
  for(const id of bookIds()){
-  const [kind,n]=id.split('-'),item=({w:words,g:grammar,c:course})[kind][n];if(!item)continue;
+  const [kind,n,j]=id.split('-'),item=({w:words,g:grammar,c:course,r:course})[kind][n];if(!item)continue;
   const row=document.createElement('p'),open=document.createElement('button'),remove=document.createElement('button');
-  open.textContent=kind==='c'?item.title:item[1]+' · '+item[3];
-  open.onclick=()=>{elBy('book').close();if(kind==='c'){state.mode='system';state.unit=+n;state.page='system';render();window.scrollTo(0,0)}else{
+  const pair=item.guide?.rows[j];
+  if(kind==='r'&&!pair)continue;
+  open.textContent=kind==='r'?item.title+' · '+pair.join(' → '):kind==='c'?item.title:item[1]+' · '+item[3];
+  open.onclick=()=>{elBy('book').close();if(kind==='c'||kind==='r'){state.mode='system';state.unit=+n;state.page='system';render();window.scrollTo(0,0);if(kind==='r'){const btn=document.querySelector('[data-book="'+id+'"]');btn?.focus({preventScroll:true});btn?.closest('.rule-pair')?.scrollIntoView({block:'center'})}}else{
    state.mode='concert';go(kind==='w'?'words':'grammar');document.querySelector('[data-book="'+id+'"]')?.closest('article')?.scrollIntoView({block:'center'});
   }};
   remove.textContent='移除';remove.dataset.book=id;row.append(open,remove);list.append(row);
  }
- if(!list.children.length)list.textContent='在单词、语法或课程练习处点「加入学习集」。';
+ if(!list.children.length)list.textContent='点规则旁的 ＋，或在单词、语法和课程中点「加入学习集」。';
  if(!elBy('book').open)elBy('book').showModal();
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
