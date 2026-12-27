@@ -59,7 +59,7 @@ function markButton(type,i){let id=learnedId(type,i);return `<button class="mark
 function heading(kicker,title,desc){return `<div class="page-title"><div class="eyebrow">${kicker}</div><h1>${title}</h1><p>${desc}</p></div>`}
 function liveEntry(){
  const n=window.liveClipCount?.();
- return n?`<button class="live-entry" data-go="recordings">▶ 现场原声 · ${n} 段</button>`:'<a class="live-entry" href="https://yuniverse-my-korean.pages.dev/" target="_blank" rel="noopener">登录账号版听原声 ↗</a>';
+ return n?`<button class="live-entry" data-go="recordings">▶ 现场原声 · ${n} 段</button>`:'<a class="live-entry" href="https://au-cu.github.io/MY-Korean/" target="_blank" rel="noopener">在线听原声 ↗</a>';
 }
 function recordingsPage(){
  return `<button class="text-button" data-go="home">‹ 返回速成首页</button>${heading('LIVE','现场原声','先听现场，再用合成朗读核对发音。')}${autoExampleControls()}${renderAutoExamples('recordings')}`;
