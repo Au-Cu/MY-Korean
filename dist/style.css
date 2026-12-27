@@ -141,3 +141,6 @@ button.sound,button.mini-sound{
 .time-panel dd{font-weight:650;color:#5a4294;font-variant-numeric:tabular-nums}
 .time-panel p{color:#645b77;font-size:14px;line-height:1.7}
 @media(max-width:900px){.top-right:has(.study-time) .status-dot,.top-right:has(.study-time) .avatar{display:none}.top-right:has(.study-time){gap:0}}
+
+.lex-card .lex-save{display:block;width:100%;margin:0 0 14px;min-height:44px;padding:9px 12px;border-radius:14px;background:#efeaff;color:#523b96;font:600 15px system-ui}
+.lex-card .lex-save[aria-pressed=true]{color:#21674f;background:#ebf8f3;border-color:#b6decf}

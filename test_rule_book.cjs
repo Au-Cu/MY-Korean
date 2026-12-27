@@ -46,6 +46,23 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await p.waitForSelector('details[open] .bookbtn[data-book="p-45-삶"][aria-pressed=true]');
  assert.equal(await p.locator('[data-drill="p-45-삶"] .phon-answer').isVisible(),false);
  await p.click('.bookbtn[data-book="p-45-삶"]');
+ await p.evaluate(()=>{state.unit=42;render()});
+ await p.click('[data-drill="p-42-국"] .lookup');
+ await p.click('.lex-save');
+ await p.waitForSelector('.lex-save[aria-pressed=true]');
+ await p.click('.lex-card form button');
+ await p.click('.vocab-row .lookup');await p.click('.lex-save');
+ await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
+ assert.deepEqual(JSON.parse(saved.get('my-book').value),['k-국','k-밖']);
+ await p.reload();await p.waitForFunction(()=>typeof unitPage==='function');
+ for(const word of ['국','밖']){
+   await p.click('#mybook');
+   await p.click('#book p button:first-child');
+   assert.equal(await p.locator('.lex-orb b').textContent(),word);
+   await p.click('.lex-save[aria-pressed=true]');await p.click('.lex-card form button');
+ }
+ await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
+ assert.deepEqual(JSON.parse(saved.get('my-book').value),[]);
  console.log('rule save, reload, jump, remove passed');
  }finally{await b.close()}
 })();
