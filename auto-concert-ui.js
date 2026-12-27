@@ -60,10 +60,11 @@
   function candidates(kind, value) {
     const field = {word:'word_targets', grammar:'grammar_targets', course:'course_targets'}[kind];
     return (Array.isArray(window.autoConcertExamples) ? window.autoConcertExamples : []).filter(item =>
-      field && Array.isArray(item[field]) && matches(item,kind,value,field)
+      (kind==='recordings'||(field && Array.isArray(item[field]) && matches(item,kind,value,field)))
       && Array.isArray(item.time) && Number.isFinite(item.time[0]) && Number.isFinite(item.time[1])
       && item.time[1] > item.time[0] && assets(item.audio,'wav') && assets(item.standard_audio,'mp3') && sourceUrl(item));
   }
+  window.liveClipCount=()=>window.hasLocalRecordings?candidates('recordings').length:0;
   window.autoExamplesExist = (kind, value) => candidates(kind, value).length > 0;
   window.autoLiveAudioEnabled = enabled;
   window.autoExampleControls = () => !window.hasLocalRecordings ? "<p>公开版提供合成朗读，原声请查看视频来源。</p>" : `<div class="auto-live-control"><span>现场音频：${enabled()?'开启':'关闭'}；合成朗读始终可用。</span> <button type="button" class="text-button" data-live-example-toggle aria-pressed="${enabled()}">${enabled()?'关闭现场音频':'开启现场音频'}</button></div>`;
