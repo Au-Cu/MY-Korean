@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
+const read=p=>fs.readFileSync('dist/'+p+'.js','utf8');
+const course=vm.runInNewContext(read('curriculum')+';course');
+for(const [i,c] of course.entries()){
+ assert(c.guide?.title && c.guide.rows.length>=2,'Missing decision rows in '+(i+1));
+ for(const row of c.guide.rows)assert(row.length===2&&row.every(x=>x.trim()),c.title);
+ assert(!/另有规则|另行学习|另外学习|以后再学|要另学|之后再学|先整体记住|逐步积累|需要另学|需单独学习|暂不展开/.test(JSON.stringify(c)),c.title);
+}
+assert.equal(course[42].guide.rows.length,7);
+for(const pair of [['ㅎ','조아요'],['ㄷ','구지'],['ㅌ','바치'],['ㅇ','강이']])assert(course[43].guide.rows.some(r=>pair.every(x=>r.join('').includes(x))));
+console.log('Checked structured rules in',course.length,'lessons');
