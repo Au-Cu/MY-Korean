@@ -80,3 +80,36 @@ button.sound,button.mini-sound{
 .auto-live-tip li+li{margin-top:6px}
 .auto-live-tip li::marker{color:#9376d4}
 .rule-sheet,.end-result,.unit-result{scroll-margin-bottom:148px}
+/* Give the headline and play button their own row, then use the entire width for the analysis. */
+.example:has(.reading-steps),.featured:has(.reading-steps){display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:4px 10px}
+.example:has(.reading-steps)>div:first-child:not(.roman),.featured:has(.reading-steps)>div:first-child{display:contents}
+.example:has(.reading-steps)>.sound,.featured:has(.reading-steps)>.sound{grid-area:1/2}
+.example:has(.reading-steps) :is(.roman,.zh,.small-note),.featured:has(.reading-steps) :is(p,.roman,.meaning){grid-column:1/-1;min-width:0}
+.example.answer-reading{display:block;margin-top:10px;text-align:left}
+.reading-steps{font-size:14px;line-height:1.6;text-align:left;overflow-wrap:anywhere;color:#494458}
+.reading-steps summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;min-height:40px;color:#63469f;font-weight:500}
+.reading-steps summary::-webkit-details-marker{display:none}
+.reading-steps summary:after{content:'拼读 ⌄';font-size:12px;flex:none;font-weight:600}
+.reading-steps[open] summary:after{content:'收起 ⌃'}
+.reading-steps>div{background:#ffffffde;border-radius:12px;padding:12px 14px;margin:2px 0 10px}
+.reading-steps>div>div{padding:10px 0}
+.reading-steps>div>div+div{border-top:1px solid #e9e4f3}
+.reading-steps strong{color:#533790;font-size:15px}
+.reading-steps small{display:block;font-size:12px;color:#716981}
+.reading-steps>div p{font-weight:400;font-size:14px;margin:5px 0;line-height:1.65;color:#464057}
+.lex-card{width:min(400px,94vw);overflow-y:auto;padding:28px 20px 20px}
+.lex-card .lex-orb{width:132px;height:132px;align-content:center;gap:4px;margin:2px auto 16px}
+.lex-orb small{color:#63469f;letter-spacing:0;font-size:13px}
+.lex-orb b{font-size:21px;word-break:keep-all}
+.lex-card .lex-rr{gap:14px;font-size:17px}
+.lex-rr small{display:block;font-size:14px;margin-top:2px;color:#736d83}
+.lex-card .lex-row{gap:6px;min-width:0}
+.lex-row b{overflow-wrap:anywhere}
+.lex-card .lex-row span{width:62px}
+@media(max-width:420px){.lex-card .lex-orb{width:118px;height:118px}.lex-card .lex-orb b{font-size:19px}.lex-card{padding-inline:15px}.reading-steps>div{padding:11px}}
+
+.end-name{display:flex;align-items:center;justify-content:space-between;min-width:0}
+.end-name .rule-save{display:grid;place-items:center;border:none;background:none;color:#684ca6;font-size:22px;margin:0;width:44px;height:44px;padding:0}
+.end-name .rule-save[aria-pressed=true]{color:#20714d}
+.end-row:focus-within{border-radius:12px;box-shadow:0 0 0 3px #dfd5fb}
+@media(max-width:650px){.end-row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:3px}.end-name{grid-column:1/-1}}

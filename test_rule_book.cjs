@@ -24,6 +24,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await p.waitForSelector('.rule-save[aria-pressed=true]');
  await p.click('#mybook');await p.click('#book p button:last-child');
  assert.equal(await p.locator('.rule-save[aria-pressed=true]').count(),0);
+ await p.click('#closebook');await p.evaluate(()=>{state.unit=1;render()});
+ await p.locator('.ending-lab summary').nth(0).click();
+ await p.click('.bookbtn[data-book="e-1-9"]');
+ await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
+ assert.deepEqual(JSON.parse(saved.get('my-book').value),['e-1-9']);
+ await p.reload();await p.waitForFunction(()=>typeof unitPage==='function');
+ await p.click('#mybook');await p.click('#book p button:first-child');
+ await p.waitForSelector('details[open] [data-book="e-1-9"][aria-pressed=true]');
+ assert.equal(await p.locator('.end-row .right-choice').count(),0);
+ await p.locator('.end-row').nth(9).locator('[data-ending=yes]').click();
+ await p.click('.bookbtn[data-book="e-1-9"]');
+ assert.equal(await p.locator('.end-row .right-choice').count(),1);
  console.log('rule save, reload, jump, remove passed');
  }finally{await b.close()}
 })();

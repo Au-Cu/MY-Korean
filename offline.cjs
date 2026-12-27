@@ -8,7 +8,7 @@ for(const dir of ['audio','live-audio'])for(const name of fs.readdirSync(path.jo
 }
 let html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css')+'</style><script>const embeddedAudio='+JSON.stringify(data)+'</script>');
 html=html.replace(/<script src="([\w-]+\.js)"><\/script>/g,(_,file)=>{
- const s=read(file).replaceAll('new Audio(file)','new Audio(embeddedAudio[file])').replace(/src="\$\{(?:escape\()?(item\.(?:standard_)?audio)\)?\}"/g,(_,key)=>'src="$'+'{embeddedAudio['+key+']}"');
+ const s=read(file).replaceAll('new Audio(file)','new Audio(embeddedAudio[file])').replace(/src="\$\{(?:escape\()?((?:item|clip)\.(?:standard_)?audio)\)?\}"/g,(_,key)=>'src="$'+'{embeddedAudio['+key+']}"');
  require('vm').createScript(s);
  return '<script>'+s.replace(/<\/script/gi,'<\\/script')+'</script>';
 });

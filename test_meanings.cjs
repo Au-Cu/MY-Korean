@@ -7,7 +7,7 @@ assert.match(row('갈 수')[2],/不能去/);
 assert.match(row('밭에')[2],/目的地/);
 const wordData=require('./card-data.json');
 const src=fs.readFileSync('card-ui.js','utf8');
-const card=vm.runInNewContext(src.slice(src.indexOf('function cardView'),src.indexOf('document.addEventListener'))+';cardView',{wordData,recordedSpeech:{}});
+const card=vm.runInNewContext(src.slice(src.indexOf('const lexSounds'),src.indexOf('document.addEventListener'))+';cardView',{wordData,recordedSpeech:{}});
 for(const [w,line,meaning] of [['읽고','책을 읽고 쉬어요','先看书'],['노래하고','노래하고 싶어요','想唱歌'],['노래하고','노래하고 있어요','正在唱歌'],['노래하고','노래하고 춤춰요','并列'],['갈','갈 수 없어요','不能去']])assert(card(wordData.index[w],w,line,false).includes(meaning));
 assert.deepEqual(wordData.cards['지르다'].slice(2),['질러요','질렀어요']);
 console.log('Translation checks passed');

@@ -35,10 +35,32 @@
       return url.protocol === 'https:' && !url.username && !url.password && !url.port && url.hostname === 'www.newspim.com' && /^\/news\/view\/\d+$/.test(url.pathname) && !url.search && !url.hash ? url.href : '';
     } catch (_) { return ''; }
   }
+  // Only reviewed matches. A shared syllable is not enough to establish a grammar target.
+  const extra={
+    'greeting-myk-2025':[[],[],[48,58]],
+    'thanks-yeongdong-2023':[[],[],[24,48,51,53,58]],
+    'happy-time-seoul-2025':[['시간'],[3],[23,47,51]],
+    'enjoyed-yeongdong-2023':[['시간'],[],[6,24]],
+    'which-song-seoul-2024':[[],[],[6,24]],
+    'last-tour-seoul-2025':[[],[],[43,57]],
+    'thank-you-tokyo-2024':[[],[0],[4,13]],
+    'photo-fanmeeting-seoul-2026':[[],[],[53]],
+    'together-seoul-2025':[['함께'],[],[47]],
+    'safety-yeongdong-2023':[['우리','무대'],[],[4,53]],
+    'weather-tokyo-2024':[['많이','좋다'],[],[8,52]],
+    'support-tokyo-2024':[['항상'],[],[27]],
+    'tired-seoul-2025':[[],[],[53]]
+  };
+  function matches(item,kind,value,field){
+
+    if(!field)return false;
+    return item[field]?.includes(value)||extra[item.id]?.[{word:0,grammar:1,course:2}[kind]]?.includes(value);
+  }
+  window.preferredClip=word=>candidates('word',word)[0];
   function candidates(kind, value) {
     const field = {word:'word_targets', grammar:'grammar_targets', course:'course_targets'}[kind];
     return (Array.isArray(window.autoConcertExamples) ? window.autoConcertExamples : []).filter(item =>
-      field && Array.isArray(item[field]) && item[field].includes(value)
+      field && Array.isArray(item[field]) && matches(item,kind,value,field)
       && Array.isArray(item.time) && Number.isFinite(item.time[0]) && Number.isFinite(item.time[1])
       && item.time[1] > item.time[0] && assets(item.audio,'wav') && assets(item.standard_audio,'mp3') && sourceUrl(item));
   }
@@ -48,7 +70,7 @@
   window.renderAutoExamples = (kind, value) => {
     const found = candidates(kind, value);
     if (!found.length) return '';
-    return `<div class="auto-live-list">${found.map(item => `<section class="auto-live-example"><p class="auto-live-label">现场听力</p><p class="kr">${escape(item.text)}</p><p class="roman">${escape(item.roman)}</p><p class="zh">${escape(item.zh)}</p>${item.tip?`<ul class="auto-live-tip">${item.tip.split(/[；。]/).map(t=>t.trim()).filter(Boolean).map(t=>`<li>${escape(t)}</li>`).join("")}</ul>`:''}<div class="auto-audio-row"><label>合成朗读<audio data-auto-player controls preload="none" src="${escape(item.standard_audio)}"></audio></label>${enabled()?`<label>现场原声<audio data-auto-player data-live-audio controls preload="none" src="${escape(item.audio)}"></audio></label>`:'<span class="small-note">现场音频已关闭</span>'}</div><p class="small-note">${escape(item.context.replaceAll("候选",""))} · ${escape(item.date)} · <a href="${escape(sourceUrl(item))}" target="_blank" rel="noopener noreferrer">查看视频来源 ↗</a></p></section>`).join('')}</div>`;
+    return `<div class="auto-live-list">${found.map(item => `<section class="auto-live-example"><p class="auto-live-label">现场听力</p><p class="kr">${escape(item.text)}</p><p class="roman">${escape(item.roman)}</p><p class="zh">${escape(item.zh)}</p>${item.tip?`<ul class="auto-live-tip">${item.tip.split(/[；。]/).map(t=>t.trim()).filter(Boolean).map(t=>`<li>${escape(t)}</li>`).join("")}</ul>`:''}<div class="auto-audio-row">${enabled()?`<label>现场原声<audio data-auto-player data-live-audio controls preload="none" src="${escape(item.audio)}"></audio></label>`:window.hasLocalRecordings?'<span class="small-note">现场音频已关闭</span>':''}<label>合成朗读<audio data-auto-player controls preload="none" src="${escape(item.standard_audio)}"></audio></label></div><p class="small-note">${escape(item.context.replaceAll("候选",""))} · ${escape(item.date)} · <a href="${escape(sourceUrl(item))}" target="_blank" rel="noopener noreferrer">查看视频来源 ↗</a></p></section>`).join('')}</div>`;
   };
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-live-example-toggle]');
