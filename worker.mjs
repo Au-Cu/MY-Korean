@@ -29,7 +29,26 @@ export default {
    if(path.startsWith('/live-audio/')&&!await session())return fail('请先登录',401);
    response=await env.ASSETS.fetch(req);
   }
+  // Some asset backends ignore Range. Mobile players probe the first few bytes before playback.
+  const audio=/^\/(?:live-audio|audio)\//.test(path);
+  const range=req.headers.get('Range')?.match(/^bytes=(\d*)-(\d*)$/i);
+  if(audio&&response.status===200&&req.method==='GET'&&range&&(range[1]||range[2])&&!req.headers.has('If-Range')){
+   const bytes=await response.arrayBuffer(),size=bytes.byteLength;
+   const start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]));
+   const end=range[1]&&range[2]?Math.min(size-1,Number(range[2])):size-1;
+   const headers=new Headers(response.headers);
+   headers.delete('Content-Encoding');
+   if(start>=size||end<start){
+    headers.set('Content-Range','bytes */'+size);headers.set('Content-Length','0');
+    response=new Response(null,{status:416,headers});
+   }else{
+    headers.set('Content-Range','bytes '+start+'-'+end+'/'+size);
+    headers.set('Content-Length',String(end-start+1));
+    response=new Response(bytes.slice(start,end+1),{status:206,headers});
+   }
+  }
   const r=new Response(response.body,response);
+  if(audio)r.headers.set('Accept-Ranges','bytes');
   r.headers.set('Referrer-Policy','no-referrer');
   r.headers.set('X-Content-Type-Options','nosniff');
   r.headers.set('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");

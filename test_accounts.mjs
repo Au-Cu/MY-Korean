@@ -25,6 +25,13 @@ const b=(await call('/api/register','',creds('用户二'))).cookie;
 assert.equal((await call('/',a)).data,'/study.html');
 assert.equal((await call('/')).data,'/login.html');
 const info=await call('/api/me',a);
+for(const [range,status,expected] of [['bytes=0-1',206,'/l'],['bytes=-3',206,'wav'],['bytes=0-',206,'/live-audio/abc.wav'],['bytes=1000-',416,'']]){
+ const req=new Request(root+'/live-audio/abc.wav',{headers:{cookie:a,Range:range}});
+ const result=await worker.fetch(req,env);
+ assert.equal(result.status,status);assert.equal(await result.text(),expected);
+ assert.equal(result.headers.get('Accept-Ranges'),'bytes');
+}
+assert.equal((await worker.fetch(new Request(root+'/live-audio/abc.wav',{headers:{Range:'bytes=0-1'}}),env)).status,401);
 const change={key:'my-book',owner:info.data.user.id,value:'["w-0"]',rev:0};
 await call('/api/save',a,change);
 await call('/api/save',a,change,409);
