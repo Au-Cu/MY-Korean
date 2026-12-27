@@ -894,17 +894,24 @@ function cardView(key,word,line,head){
 document.addEventListener('click',event=>{
  const btn=event.target.closest('button.lookup');if(!btn)return;
  const line=btn.parentElement.textContent,key=btn.dataset.lemma;
+ const head=btn.parentElement.matches('.card-top h2,.vocab-row strong,.end-name strong');
+ const drill=soundTasks.get(btn.closest('.phon-question')?.dataset.drill);
+ openLexCard(key,btn.textContent,line,head,drill);
+});
+function openLexCard(key,word,line,head,drill){
  const dialog=document.createElement('dialog');dialog.className='lex-card';dialog.setAttribute('aria-label',key+' 词卡');
- const quiz=btn.closest('.phon-question');
- const drill=quiz&&soundTasks.get(quiz.dataset.drill);
  if(drill&&drillGloss.has(drill.word)){
   const entry=drillGloss.get(drill.word),reading=drill.answer.split('/')[0];
   dialog.innerHTML=`<form method="dialog"><button aria-label="关闭词卡">×</button></form><div class="lex-orb"><small>${entry.pos}</small><b lang="ko">${drill.word}</b></div><div class="lex-rr"><div><b lang="ko">[${drill.answer.replaceAll('/',' / ')}]</b><small>${readingSteps.roman(reading)}</small></div>${audio(drill.word)}</div><h2>${entry.meaning}</h2><p class="lex-note">${drill.why}</p>`;
- }else dialog.innerHTML=cardView(key,btn.textContent,line,btn.parentElement.matches('.card-top h2,.vocab-row strong,.end-name strong'));
+ }else dialog.innerHTML=cardView(key,word,line,head);
  const src=dialog.querySelector('.lex-source');if(src)src.textContent=line;
+ if(typeof bookButton==='function'){
+  const id=lexBookmark(word,head,line);
+  dialog.querySelector('h2').insertAdjacentHTML('afterend',bookButton(id));
+ }
  document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove());
  dialog.addEventListener('click',e=>{
  if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
  dialog.showModal();
-});
+}
 linkKorean(document);
