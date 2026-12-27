@@ -37,5 +37,39 @@ put('style.css',read('style.css')+`
 #book p button:last-child{flex:none}
 #sync{overflow-wrap:anywhere}.bookbtn{margin:4px 8px 4px 0}
 @media(min-width:901px){.cloudbar{margin-left:238px}}
+#book{width:min(94vw,660px);max-width:94vw;height:min(86dvh,800px);max-height:90dvh;padding:0;overflow:hidden;color:#29233e}
+#book[open]{display:flex;flex-direction:column}
+.library-head{padding:18px 22px 0;border-bottom:1px solid #eae6f4;background:linear-gradient(#f6f3ff,white);flex:none}
+.library-title,.library-options{display:flex;align-items:center;gap:10px}
+.library-title h2{margin:0;font-size:21px}
+#book-total{color:#674da4;background:#e9e2fb;padding:4px 9px;border-radius:20px;font-size:13px}
+#book #closebook,#book #book-reset{margin-left:auto;background:none;border:none;font-size:14px;min-height:40px;padding:6px}
+#book-query,.library-filters select{width:100%;min-width:0;height:44px;border-radius:12px;border:1px solid #ded8ee;padding:0 10px;color:#392e57;background:white;font:inherit}
+#book-query{margin:12px 0 8px;font-size:16px}
+.library-filters{display:grid;grid-template-columns:1.1fr 1fr 1.12fr;gap:8px;font-size:14px}
+.library-options{font-size:13px;color:#655b79;min-height:46px}
+.library-options label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.library-options input{width:17px;height:17px;accent-color:#7052b8}
+#book-count{margin-left:auto}
+#book #book-reset{margin-left:0}
+#list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 22px 24px;flex:1}
+#list summary{padding:13px 10px;border-radius:11px;font-size:14px;color:#5b448f;font-weight:650;background:#f5f2fc;cursor:pointer}
+#list details{margin:5px 0 12px}
+#book #list p{margin:0;border-bottom:1px solid #eeebf6;gap:6px}
+#book #list p button{border:none;background:none;min-height:44px}
+#book #list p button:first-child{font:inherit;line-height:1.55;padding:12px 6px;flex:1;min-width:0;color:#2e2841}
+#book #list small{display:block;font-size:12px;color:#6c50ae;margin-bottom:4px;font-weight:600}
+#book #list p button:last-child{color:#8a6472;padding:6px;font-size:13px}
+#book #list p button:hover{background:#f7f5fc}
+.library-empty{text-align:center;color:#74688b;line-height:1.7;padding:40px 10px}
+@media(max-width:520px){
+ .library-head{padding:10px 14px 0}
+ #list{padding:6px 14px 18px}
+ .library-filters{grid-template-columns:1fr 1fr;gap:7px}
+ #book-kind{grid-column:1/-1}
+ #book-query{margin-top:6px}
+ .library-options{gap:6px}
+}
+@media(max-height:520px){#book{overflow:auto;display:revert}#book[open]{display:block}#list{overflow:visible}}
 `);
 

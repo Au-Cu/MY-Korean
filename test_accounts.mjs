@@ -44,4 +44,8 @@ await call('/api/clock',again.cookie,{...clock,today:-1},400);
 const records=(await call('/api/me',again.cookie)).data.records;
 assert.equal(JSON.parse(records.find(r=>r.name.startsWith('clock:')).value).total,40000);
 assert.equal((await call('/api/me',b)).data.records.length,0);
+const large=JSON.stringify(Array.from({length:1100},(_,i)=>['r-1-'+i,Date.now()]));
+await call('/api/save',again.cookie,{...change,rev:1,value:large});
+assert.equal((await call('/api/me',again.cookie)).data.records.find(r=>r.name==='my-book').value,large);
+await call('/api/save',again.cookie,{...change,key:'my-system-progress',value:large},400);
 console.log('SQLite account isolation, login, saved set, conflict and logout passed');

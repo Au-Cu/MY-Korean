@@ -42,7 +42,7 @@ export default {
   return reply({user:u,records:results});
  }
  if(req.method!=='POST'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json')return fail('请求被拒绝',403);
- if(!req.headers.has('Content-Length')||Number(req.headers.get('Content-Length'))>65536)return fail('请求过大',413);
+ if(!req.headers.has('Content-Length')||Number(req.headers.get('Content-Length'))>(path==='/api/save'?524288:65536))return fail('请求过大',413);
  let b;try{b=await req.json()}catch{return fail('无效请求',400)}
  if(!b||typeof b!=='object')return fail('无效请求',400);
  if(path==='/api/logout'){
@@ -82,7 +82,7 @@ export default {
  if(path==='/api/save'){
   const u=await session();
   if(!u||b.owner!==u.id)return fail('账号已切换，请刷新',401);
-  if(typeof b.key!=='string'||!/^my-(?:book|system-progress|learning-mode|korean-progress|concert-live-audio-enabled|topik-progress-v1(?:essay[0-3]|past(?:64|83|91)[12][012])?)$/.test(b.key)||typeof b.value!=='string'||b.value.length>16000||!Number.isSafeInteger(b.rev)||b.rev<0)return fail('数据格式无效',400);
+  if(typeof b.key!=='string'||!/^my-(?:book|system-progress|learning-mode|korean-progress|concert-live-audio-enabled|topik-progress-v1(?:essay[0-3]|past(?:64|83|91)[12][012])?)$/.test(b.key)||typeof b.value!=='string'||b.value.length>(b.key==='my-book'?120000:16000)||!Number.isSafeInteger(b.rev)||b.rev<0)return fail('数据格式无效',400);
   const r=b.rev===0?await sql('INSERT OR IGNORE INTO study_sets VALUES(?,?,?,1)',u.id,b.key,b.value).run():await sql('UPDATE study_sets SET value=?,revision=revision+1 WHERE user_id=? AND name=? AND revision=?',b.value,u.id,b.key,b.rev).run();
   return r.meta.changes?reply({rev:b.rev+1}):fail('另一台设备已修改，请刷新后再试',409);
  }

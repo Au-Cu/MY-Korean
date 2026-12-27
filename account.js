@@ -1,6 +1,6 @@
 const elBy=id=>document.getElementById(id);
 async function cloudCall(route,body){
- const res=await fetch('/api/'+route,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}:{cache:'no-store'});
+ const res=await fetch('/api/'+route,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<15000}:{cache:'no-store'});
  const data=await res.json();
  if(!res.ok)throw Error(data.error||'同步失败');
  return data;
@@ -48,9 +48,32 @@ const accountStore=(()=>{
   await window.studyClock?.stop();pending.clear();await cloudCall('logout',{});location.replace('/');
  }};
 })();
-function bookIds(){
- try{return JSON.parse(accountStore.getItem('my-book')||'[]').filter(id=>/^(?:[wgc]-\d+|[re]-\d+-\d+|p-\d+-[가-힣_]+|k-[가-힣_]+(?:-[가-힣_]+)?)$/.test(id))}catch{return []}
+const bookTypes={k:'词卡',w:'演唱会单词',g:'语法',c:'系统课程',r:'规则',e:'变形练习',p:'音变练习'};
+let bookRaw,bookCache,bookDamaged=false;
+function bookEntries(){
+ const raw=accountStore.getItem('my-book')||'[]';
+ if(raw===bookRaw)return bookCache;
+ const saved=new Map();
+ let records;
+ try{records=JSON.parse(raw)}catch{records=null}
+ bookDamaged=!Array.isArray(records);
+ for(const entry of bookDamaged?[]:records){
+  if(typeof entry!=='string'&&!Array.isArray(entry)){bookDamaged=true;continue}
+  // A legacy item has an insertion position but no known date.
+  const [id,time]=typeof entry==='string'?[entry,0]:entry;
+  if(typeof id==='string'&&/^(?:[wgc]-\d+|[re]-\d+-\d+|p-\d+-[가-힣_]+|k-[가-힣_]+(?:-[가-힣_]+)?)$/.test(id))
+   saved.set(id,Number.isSafeInteger(time)&&time>0&&time<=8640000000000000?time:0);
+  else bookDamaged=true;
+ }
+ bookRaw=raw;bookCache=saved;
+ return saved;
 }
+function bookDay(time){
+ if(!time)return 'legacy';
+ const d=new Date(time);
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+const bookSearch=s=>s.normalize('NFC').toLowerCase().replace(/\s/g,'');
 function lexBookmark(word,head,line){
  // Keep distinct readings in context, but share a single bookmark across repeated occurrences.
  const context=!head&&['이','한','보고','노래하고','가고','만나고','갈'].includes(word)
@@ -67,33 +90,120 @@ function savedLex(id){
 }
 function bookButton(id){
  if(id.startsWith('k-')){
-  const saved=bookIds().includes(id);
+  const saved=bookEntries().has(id);
   return `<button class="bookbtn lex-save" type="button" data-book="${id}" aria-pressed="${saved}">${saved?'✓ 已加入学习集 · 移除':'＋ 加入学习集'}</button>`;
  }
  if(/^[rep]-/.test(id)){
-  const saved=bookIds().includes(id);
+  const saved=bookEntries().has(id);
   return `<button type="button" class="bookbtn rule-save" data-book="${id}" aria-pressed="${saved}" aria-label="${saved?'从学习集移除此条':'单条加入学习集'}" title="${saved?'移除':'加入学习集'}">${saved?'✓':'＋'}</button>`;
  }
- return '<button class="bookbtn" data-book="'+id+'">'+(bookIds().includes(id)?'已加入学习集 ✓':'＋ 加入学习集')+'</button>'}
-function showBook(){
- const list=elBy('list');list.replaceChildren();
- for(const id of bookIds()){
+ return '<button class="bookbtn" data-book="'+id+'">'+(bookEntries().has(id)?'已加入学习集 ✓':'＋ 加入学习集')+'</button>'}
+function collectBook(){
+ const items=[];
+ for(const [id,time] of bookEntries()){
   const [kind,n,j]=id.split('-'),card=kind==='k'&&savedLex(id),item=kind==='k'?card:({w:words,g:grammar,c:course,r:course,e:course,p:course})[kind][n];if(!item)continue;
-  const row=document.createElement('p'),open=document.createElement('button'),remove=document.createElement('button');
+
   const pair=item.guide?.rows[j];
   if(kind==='r'&&!pair)continue;
   const drill=kind==='e'&&endingChoices()[j];
   if(kind==='e'&&!drill)continue;
   const phon=kind==='p'&&soundTasks.get(id);
   if(kind==='p'&&!phon)continue;
-  open.textContent=card?card.title:phon?phon.word+' · '+item.title:drill?drill[0]+' · '+(+n===6?'过去式':'礼貌现在式')+' · '+item.title:kind==='r'?item.title+' · '+pair.join(' → '):kind==='c'?item.title:item[1]+' · '+item[3];
-  open.onclick=()=>{elBy('book').close();if(card)return card.open();if(['c','r','e','p'].includes(kind)){state.mode='system';state.unit=+n;state.page='system';render();window.scrollTo(0,0);if(kind==='r'||kind==='e'||kind==='p'){const btn=document.querySelector('.bookbtn[data-book="'+id+'"]');const group=btn?.closest('details');if(group)group.open=true;btn?.focus({preventScroll:true});btn?.closest('.rule-pair,.end-row,.phon-question')?.scrollIntoView({block:'center'})}}else{
+  const title=card?card.title:phon?phon.word+' · '+item.title:drill?drill[0]+' · '+(+n===6?'过去式':'礼貌现在式')+' · '+item.title:kind==='r'?item.title+' · '+pair.join(' → '):kind==='c'?item.title:item[1]+' · '+item[3];
+  const jump=()=>{elBy('book').close();if(card)return card.open();if(['c','r','e','p'].includes(kind)){state.mode='system';state.unit=+n;state.page='system';render();window.scrollTo(0,0);if(kind==='r'||kind==='e'||kind==='p'){const btn=document.querySelector('.bookbtn[data-book="'+id+'"]');const group=btn?.closest('details');if(group)group.open=true;btn?.focus({preventScroll:true});btn?.closest('.rule-pair,.end-row,.phon-question')?.scrollIntoView({block:'center'})}}else{
    state.mode='concert';go(kind==='w'?'words':'grammar');document.querySelector('.bookbtn[data-book="'+id+'"]')?.closest('article')?.scrollIntoView({block:'center'});
   }};
-  remove.textContent='移除';remove.dataset.book=id;row.append(open,remove);list.append(row);
+  const extra=card?[wordData.index[n],wordData.cards[wordData.index[n]||n]?.[0],j]:phon?[phon.answer,phon.why]:drill?drill.slice(1,4):kind==='w'||kind==='g'?item:[item.sub];
+  items.push({id,time,day:bookDay(time),kind,title,jump,order:items.length,search:bookSearch([title,bookTypes[kind],...extra].join(' '))});
  }
- if(!list.children.length)list.textContent='点规则或练习题旁的 ＋，或在词卡、语法和课程中点「加入学习集」。';
- if(!elBy('book').open)elBy('book').showModal();
+ return items;
+}
+let library=[],restoreScroll=0;
+const collapsed=new Set();
+const koSort=new Intl.Collator('ko',{numeric:true});
+function bookControls(){
+ const list=elBy('list');
+ if(elBy('book-query'))return;
+ const dialog=elBy('book');
+ dialog.querySelector('h2').remove();
+ const header=document.createElement('div');header.className='library-head';
+ header.innerHTML=`<div class="library-title"><h2>我的学习集</h2><span id="book-total"></span></div>
+ <input type="search" id="book-query" aria-label="搜索学习集" placeholder="搜韩语、中文释义或规则">
+ <div class="library-filters">
+ <select id="book-kind" aria-label="内容分类"></select>
+ <select id="book-sort" aria-label="排序方式"><option value="desc">最新加入</option><option value="asc">最早加入</option><option value="abc">按名称</option></select>
+ <select id="book-day" aria-label="加入日期"></select>
+ </div>
+ <div class="library-options"><label><input id="book-group" type="checkbox" checked> 按日期分组</label><span id="book-count" role="status"></span><button id="book-reset">重置</button></div>`;
+ dialog.insertBefore(header,list);header.querySelector('.library-title').append(elBy('closebook'));
+ elBy('book-query').oninput=()=>paintBook();
+ for(const id of ['book-kind','book-day','book-sort','book-group'])elBy(id).onchange=()=>{
+  if(id==='book-sort')elBy('book-group').checked=elBy(id).value!=='abc';
+  paintBook();
+ };
+ elBy('book-reset').onclick=()=>{
+  for(const id of ['book-query','book-kind','book-day'])elBy(id).value='';
+  elBy('book-sort').value='desc';elBy('book-group').checked=true;collapsed.clear();paintBook();
+ };
+ list.onscroll=()=>{if(dialog.open)restoreScroll=list.scrollTop};
+}
+function paintBook(offset=0){
+ const kind=elBy('book-kind').value,day=elBy('book-day').value,order=elBy('book-sort').value;
+ const query=bookSearch(elBy('book-query').value),grouped=elBy('book-group').checked;
+ const rows=library.filter(x=>(!kind||x.kind===kind)&&(!day||x.day===day)&&x.search.includes(query));
+ const byDate=(a,b)=>a.time-b.time||a.order-b.order;
+ rows.sort(order==='abc'?(a,b)=>koSort.compare(a.title,b.title):order==='asc'?byDate:(a,b)=>byDate(b,a));
+ const list=elBy('list');list.replaceChildren();
+ elBy('book-count').textContent=rows.length===library.length?'':'匹配 '+rows.length+' 条';
+ const groups=new Map();
+ for(const entry of rows){
+  const key=grouped?entry.day:'all';
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(entry);
+ }
+ const dates=[...groups.keys()];
+ if(grouped&&order==='abc')dates.sort((a,b)=>byDate(groups.get(b)[0],groups.get(a)[0]));
+ for(const date of dates){
+  const entries=groups.get(date);
+  let box=list;
+  if(grouped){
+   box=document.createElement('details');box.open=!!(query||day||kind)||!collapsed.has(date);
+   const summary=document.createElement('summary');
+   summary.textContent=(date==='legacy'?'早期收藏 · 日期未知':date===bookDay(Date.now())?'今天 · '+date:date)+'  ('+entries.length+')';
+   box.append(summary);list.append(box);
+   box.ontoggle=()=>{if(box.isConnected&&!query&&!day&&!kind)box.open?collapsed.delete(date):collapsed.add(date)};
+  }
+  for(const x of entries){
+   const row=document.createElement('p'),open=document.createElement('button'),remove=document.createElement('button'),tag=document.createElement('small');
+   tag.textContent=bookTypes[x.kind]+(grouped?'':'  ·  '+(x.time?x.day:'日期未知'));
+   open.append(tag,document.createTextNode(x.title));
+   open.onclick=()=>{restoreScroll=list.scrollTop;x.jump()};
+   remove.textContent='移除';remove.dataset.book=x.id;remove.setAttribute('aria-label','移除 '+x.title);
+   row.append(open,remove);box.append(row);
+  }
+ }
+ if(!rows.length){
+  const empty=document.createElement('div');empty.className='library-empty';
+  empty.textContent=bookDamaged?'学习集加载异常，请刷新后再试。':library.length?'没有匹配的收藏，试试重置筛选。':'在词卡、课程或练习中点「加入学习集」或 ＋，就能在这里复习。';
+  list.append(empty);
+ }
+ restoreScroll=offset;list.scrollTop=offset;
+}
+function showBook(){
+ bookControls();library=collectBook();
+ const dialog=elBy('book');
+ const optionList=(name,options)=>{
+  const select=elBy(name),current=select.value;
+  select.replaceChildren(...options.map(([id,label])=>new Option(label,id)));
+  if(options.some(([id])=>id===current))select.value=current;
+ };
+ const types=Object.entries(bookTypes).map(([id,name])=>[id,name+' ('+library.filter(x=>x.kind===id).length+')']);
+ optionList('book-kind',[['','全部分类'],...types]);
+ const days=[...new Set(library.map(x=>x.day))].sort().reverse();
+ optionList('book-day',[['','全部日期'],...days.filter(d=>d!=='legacy').map(d=>[d,d]),...(days.includes('legacy')?[['legacy','早期收藏']]:[])]);
+ elBy('book-total').textContent=library.length+' 条';
+ if(!dialog.open)dialog.showModal();
+ paintBook(restoreScroll);
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(elBy('login')){
@@ -114,7 +224,12 @@ if(elBy('login')){
  elBy('mybook').onclick=showBook;
  document.addEventListener('click',e=>{
   const id=e.target.dataset?.book;if(!id)return;
-  const ids=bookIds();accountStore.setItem('my-book',JSON.stringify(ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]));
+  const entries=new Map(bookEntries());
+  if(bookDamaged){alert('学习集数据异常，请刷新后再试。原记录已保留。');return}
+  if(entries.has(id))entries.delete(id);else entries.set(id,Date.now());
+  const value=JSON.stringify([...entries]);
+  if(value.length>120000){alert('学习集已达到容量上限，请先移除部分内容。');return}
+  accountStore.setItem('my-book',value);
   for(const b of document.querySelectorAll('.bookbtn'))if(b.dataset.book===id)b.outerHTML=bookButton(id);
   if(elBy('book').open)showBook();
  });

@@ -18,7 +18,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await p.locator('.rule-save').nth(2).click();
  await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
- assert.deepEqual(JSON.parse(saved.get('my-book').value),['r-42-2']);
+ assert.deepEqual(JSON.parse(saved.get('my-book').value).map(([id])=>id),['r-42-2']);
  await p.reload();await p.waitForFunction(()=>typeof unitPage==='function');
  await p.click('#mybook');await p.click('#book p button:first-child');
  await p.waitForSelector('.rule-save[aria-pressed=true]');
@@ -28,7 +28,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await p.locator('.ending-lab summary').nth(0).click();
  await p.click('.bookbtn[data-book="e-1-9"]');
  await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
- assert.deepEqual(JSON.parse(saved.get('my-book').value),['e-1-9']);
+ assert.deepEqual(JSON.parse(saved.get('my-book').value).map(([id])=>id),['e-1-9']);
  await p.reload();await p.waitForFunction(()=>typeof unitPage==='function');
  await p.click('#mybook');await p.click('#book p button:first-child');
  await p.waitForSelector('details[open] [data-book="e-1-9"][aria-pressed=true]');
@@ -40,7 +40,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await p.locator('.phon-drills summary').nth(1).click();
  await p.click('.bookbtn[data-book="p-45-삶"]');
  await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
- assert.deepEqual(JSON.parse(saved.get('my-book').value),['p-45-삶']);
+ assert.deepEqual(JSON.parse(saved.get('my-book').value).map(([id])=>id),['p-45-삶']);
  await p.reload();await p.waitForFunction(()=>typeof unitPage==='function');
  await p.click('#mybook');await p.click('#book p button:first-child');
  await p.waitForSelector('details[open] .bookbtn[data-book="p-45-삶"][aria-pressed=true]');
@@ -53,16 +53,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await p.click('.lex-card form button');
  await p.click('.vocab-row .lookup');await p.click('.lex-save');
  await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
- assert.deepEqual(JSON.parse(saved.get('my-book').value),['k-국','k-밖']);
+ assert.deepEqual(JSON.parse(saved.get('my-book').value).map(([id])=>id),['k-국','k-밖']);
  await p.reload();await p.waitForFunction(()=>typeof unitPage==='function');
- for(const word of ['국','밖']){
+ for(const word of ['밖','국']){
    await p.click('#mybook');
    await p.click('#book p button:first-child');
    assert.equal(await p.locator('.lex-orb b').textContent(),word);
    await p.click('.lex-save[aria-pressed=true]');await p.click('.lex-card form button');
  }
  await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
- assert.deepEqual(JSON.parse(saved.get('my-book').value),[]);
+ assert.deepEqual(JSON.parse(saved.get('my-book').value).map(([id])=>id),[]);
  console.log('rule save, reload, jump, remove passed');
  }finally{await b.close()}
 })();
