@@ -19,7 +19,14 @@ const {chromium}=require('playwright');
     if(r.width!==r.height||r.width<44||r.right>innerWidth+1)fails.push([label,r.width,r.height,r.right]);
    }
   }
-  state.mode='system';go('system');
+  state.mode='system';state.unit=null;go('system');
+  audit('directory',0);
+  const ids=[...document.querySelectorAll('.course-card')].map(el=>+el.dataset.unit);
+  if(ids.length!==59||new Set(ids).size!==59||ids[0]!==0||ids[18]!==1||ids[58]!==41||!ids.slice(1,18).every(id=>course[id].soundUnit)||document.body.innerText.includes('把韩语连起来'))fails.push(['directory order']);
+  ids.forEach((id,k)=>{
+    const view=document.createElement('div');view.innerHTML=unitPage(id);
+    if(view.querySelector('.quiz-actions [data-unit]')?.dataset.unit!==ids[k+1]?.toString()||!view.textContent.includes('LESSON '+(k+1)))fails.push(['sequence',id]);
+  });
   for(let i=0;i<course.length;i++){state.unit=i;render();document.querySelectorAll('details').forEach(d=>d.open=true);audit(i+1,1)}
   go('builder');for(let j=0;j<builds.length;j++){buildType=j;render();audit('builder'+j,1)}
   state.mode='concert';go('grammar');audit('grammar',grammar.length);go('words');audit('words',0);go('practice');audit('practice',0);
