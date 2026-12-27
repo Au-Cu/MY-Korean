@@ -69,7 +69,7 @@ function bookEntries(){
  return saved;
 }
 function bookDay(time){
- if(!time)return 'legacy';
+ if(!time)return '';
  const d=new Date(time);
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
@@ -166,16 +166,16 @@ function paintBook(offset=0){
  for(const date of dates){
   const entries=groups.get(date);
   let box=list;
-  if(grouped){
+  if(grouped&&date){
    box=document.createElement('details');box.open=!!(query||day||kind)||!collapsed.has(date);
    const summary=document.createElement('summary');
-   summary.textContent=(date==='legacy'?'早期收藏 · 日期未知':date===bookDay(Date.now())?'今天 · '+date:date)+'  ('+entries.length+')';
+   summary.textContent=(date===bookDay(Date.now())?'今天 · '+date:date)+'  ('+entries.length+')';
    box.append(summary);list.append(box);
    box.ontoggle=()=>{if(box.isConnected&&!query&&!day&&!kind)box.open?collapsed.delete(date):collapsed.add(date)};
   }
   for(const x of entries){
    const row=document.createElement('p'),open=document.createElement('button'),remove=document.createElement('button'),tag=document.createElement('small');
-   tag.textContent=bookTypes[x.kind]+(grouped?'':'  ·  '+(x.time?x.day:'日期未知'));
+   tag.textContent=bookTypes[x.kind]+(grouped||!x.time?'':'  ·  '+x.day);
    open.append(tag,document.createTextNode(x.title));
    open.onclick=()=>{restoreScroll=list.scrollTop;x.jump()};
    remove.textContent='移除';remove.dataset.book=x.id;remove.setAttribute('aria-label','移除 '+x.title);
@@ -200,7 +200,7 @@ function showBook(){
  const types=Object.entries(bookTypes).map(([id,name])=>[id,name+' ('+library.filter(x=>x.kind===id).length+')']);
  optionList('book-kind',[['','全部分类'],...types]);
  const days=[...new Set(library.map(x=>x.day))].sort().reverse();
- optionList('book-day',[['','全部日期'],...days.filter(d=>d!=='legacy').map(d=>[d,d]),...(days.includes('legacy')?[['legacy','早期收藏']]:[])]);
+ optionList('book-day',[['','全部日期'],...days.filter(Boolean).map(d=>[d,d])]);
  elBy('book-total').textContent=library.length+' 条';
  if(!dialog.open)dialog.showModal();
  paintBook(restoreScroll);

@@ -26,12 +26,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  value=JSON.stringify([...saved,['k-밖',today-86400000],['k-앞',today-172800000],['k-옷',today-172800001]]);
  await p.reload();await open();
  if(process.env.PREVIEW)await p.locator('#book').screenshot({path:'.wrangler/library.png'});
- assert.equal(await p.locator('#list details').count(),4);
+ assert.equal(await p.locator('#list details').count(),3);
  const check=async id=>assert.equal(await p.locator('#list p button:last-child').first().getAttribute('data-book'),id);
  await check('r-42-1');
  await p.selectOption('#book-sort','asc');await check('w-0');
  await p.selectOption('#book-kind','k');await check('k-국');
- await p.selectOption('#book-day','legacy');assert.equal(await p.locator('#list p').count(),1);
+ assert.equal(await p.locator('#book-day option').count(),4);await p.selectOption('#book-day',{index:1});
  await p.fill('#book-query','外面');assert.equal(await p.locator('#list p').count(),0);
  await p.selectOption('#book-day','');await check('k-밖');
  await p.fill('#book-query','국');await check('k-국');
