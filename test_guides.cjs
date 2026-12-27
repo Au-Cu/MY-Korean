@@ -9,3 +9,5 @@ for(const [i,c] of course.entries()){
 assert.equal(course[42].guide.rows.length,7);
 for(const pair of [['ㅎ','조아요'],['ㄷ','구지'],['ㅌ','바치'],['ㅇ','강이']])assert(course[43].guide.rows.some(r=>pair.every(x=>r.join('').includes(x))));
 console.log('Checked structured rules in',course.length,'lessons');
+
+assert.doesNotMatch(JSON.stringify(course[0]),/词尾|助词|词干|은 \/ 는|아요|어요/);

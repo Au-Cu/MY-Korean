@@ -28,7 +28,7 @@ const {chromium}=require('playwright');
     const view=document.createElement('div');view.innerHTML=unitPage(id);
     if(view.querySelector('.quiz-actions [data-unit]')?.dataset.unit!==ids[k+1]?.toString()||!view.textContent.includes('LESSON '+(k+1)))fails.push(['sequence',id]);
   });
-  for(let i=0;i<course.length;i++){state.unit=i;render();document.querySelectorAll('details').forEach(d=>d.open=true);audit(i+1,1)}
+  for(let i=0;i<course.length;i++){state.unit=i;render();document.querySelectorAll('details').forEach(d=>d.open=true);if(i===0&&/助词|词干|词尾|아요|어요|放进句子里|\$\{/.test(document.querySelector('.unit').innerText))fails.push(['alphabet']);audit(i+1,1)}
   go('builder');for(let j=0;j<builds.length;j++){buildType=j;render();audit('builder'+j,1)}
   state.mode='concert';go('grammar');audit('grammar',grammar.length);go('words');audit('words',0);go('practice');audit('practice',0);
   return {fails,sounds};
