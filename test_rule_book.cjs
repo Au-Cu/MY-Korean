@@ -7,14 +7,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  p.on('pageerror',console.error);
  await p.route('https://test.invalid/**',r=>{
  const url=new URL(r.request().url()).pathname;
- if(url==='/api/me')return r.fulfill({json:{user:{name:'test',id:1},records:[...saved.values()]}});
+ if(url==='/api/clock')return r.fulfill({json:{ok:true}});if(url==='/api/me')return r.fulfill({json:{user:{name:'test',id:1},records:[...saved.values()]}});
  if(url==='/api/save'){const {key,value,rev}=r.request().postDataJSON();saved.set(key,{name:key,value,revision:rev+1});return r.fulfill({json:{rev:rev+1}})}
  return r.fulfill({path:path.join('cloud-dist',url==='/'?'study.html':url)});
  });
  await p.goto('https://test.invalid/');
  await p.waitForFunction(()=>typeof unitPage==='function');
  await p.evaluate(()=>{state.mode='system';state.page='system';state.unit=42;render()});
- assert.equal(await p.locator('.rule-save').count(),7);
+ assert.equal(await p.locator('.rule-pair .rule-save').count(),7);
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await p.locator('.rule-save').nth(2).click();
  await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
@@ -36,6 +36,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await p.locator('.end-row').nth(9).locator('[data-ending=yes]').click();
  await p.click('.bookbtn[data-book="e-1-9"]');
  assert.equal(await p.locator('.end-row .right-choice').count(),1);
+ await p.evaluate(()=>{state.unit=45;render()});
+ await p.locator('.phon-drills summary').nth(1).click();
+ await p.click('.bookbtn[data-book="p-45-삶"]');
+ await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
+ assert.deepEqual(JSON.parse(saved.get('my-book').value),['p-45-삶']);
+ await p.reload();await p.waitForFunction(()=>typeof unitPage==='function');
+ await p.click('#mybook');await p.click('#book p button:first-child');
+ await p.waitForSelector('details[open] .bookbtn[data-book="p-45-삶"][aria-pressed=true]');
+ assert.equal(await p.locator('[data-drill="p-45-삶"] .phon-answer').isVisible(),false);
+ await p.click('.bookbtn[data-book="p-45-삶"]');
  console.log('rule save, reload, jump, remove passed');
  }finally{await b.close()}
 })();

@@ -7,7 +7,7 @@ for(const folder of ['audio','live-audio']){fs.mkdirSync(out+'/'+folder,{recursi
 const files=[];
 const html=read('index.html').replace(/<script src="([\w-]+\.js)"><\/script>/g,(_,name)=>{files.push(name);return ''});
 for(const file of files){
- let s=read(file).replaceAll('localStorage','accountStore').replaceAll('本机浏览器','当前账号').replaceAll('本机草稿','账号草稿').replaceAll('本机保存失败','保存失败');
+ let s=read(file).replaceAll('localStorage',file==='study-time.js'?'localStorage':'accountStore').replaceAll('本机浏览器','当前账号').replaceAll('本机草稿','账号草稿').replaceAll('本机保存失败','保存失败');
  if(file==='app.js')s=s.replace('return `<button class="mark','return bookButton(id)+`<button class="mark');
  if(file==='system.js')s=s.replace('试着用一用</h2>','试着用一用</h2>${bookButton("c-"+i)}');
  if(file==='auto-concert-examples.js'){const items=JSON.parse(s.slice(s.indexOf('['),s.lastIndexOf(']')+1));s='window.autoConcertExamples='+JSON.stringify(items.map(({speaker_hint,report_url,report_note,...lesson})=>lesson))+';'}

@@ -28,11 +28,13 @@ const accountStore=(()=>{
  async function init(){
   const data=await cloudCall('me');
   user=data.user;
+  window.clockAccount={owner:user.id,records:data.records.filter(r=>r.name.startsWith('clock:')),sync:body=>cloudCall('clock',{...body,owner:user.id})};
   for(const r of data.records){values.set(r.name,r.value);revs.set(r.name,r.revision)}
   notice(user.name+' · 已同步');
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else cloudCall('me').then(d=>{
    if(d.user.id!==user.id)location.reload();
-   else if(!writing&&!pending.size&&d.records.some(r=>r.revision!==revs.get(r.name)))location.reload();
+   else if(!writing&&!pending.size&&d.records.some(r=>!r.name.startsWith('clock:')&&r.revision!==revs.get(r.name)))location.reload();
+   else window.studyClock?.refresh(d.records);
   }).catch(()=>notice('连接中断，请重新登录'))});
   window.addEventListener('beforeunload',e=>{if(pending.size){flush();e.preventDefault();e.returnValue=''}});
   for(const src of courseFiles)await new Promise((ok,no)=>{const script=document.createElement('script');script.src=src;script.onload=ok;script.onerror=no;document.body.append(script)});
@@ -43,14 +45,14 @@ const accountStore=(()=>{
   if(k.includes('essay'))timer=setTimeout(flush,450);else flush();
  },async logout(){
   if(pending.size&&!confirm('还有未同步的修改。确定放弃这些修改并退出吗？'))return;
-  pending.clear();await cloudCall('logout',{});location.replace('/');
+  await window.studyClock?.stop();pending.clear();await cloudCall('logout',{});location.replace('/');
  }};
 })();
 function bookIds(){
- try{return JSON.parse(accountStore.getItem('my-book')||'[]').filter(id=>/^(?:[wgc]-\d+|[re]-\d+-\d+)$/.test(id))}catch{return []}
+ try{return JSON.parse(accountStore.getItem('my-book')||'[]').filter(id=>/^(?:[wgc]-\d+|[re]-\d+-\d+|p-\d+-[가-힣_]+)$/.test(id))}catch{return []}
 }
 function bookButton(id){
- if(/^[re]-/.test(id)){
+ if(/^[rep]-/.test(id)){
   const saved=bookIds().includes(id);
   return `<button type="button" class="bookbtn rule-save" data-book="${id}" aria-pressed="${saved}" aria-label="${saved?'从学习集移除此条':'单条加入学习集'}" title="${saved?'移除':'加入学习集'}">${saved?'✓':'＋'}</button>`;
  }
@@ -58,19 +60,21 @@ function bookButton(id){
 function showBook(){
  const list=elBy('list');list.replaceChildren();
  for(const id of bookIds()){
-  const [kind,n,j]=id.split('-'),item=({w:words,g:grammar,c:course,r:course,e:course})[kind][n];if(!item)continue;
+  const [kind,n,j]=id.split('-'),item=({w:words,g:grammar,c:course,r:course,e:course,p:course})[kind][n];if(!item)continue;
   const row=document.createElement('p'),open=document.createElement('button'),remove=document.createElement('button');
   const pair=item.guide?.rows[j];
   if(kind==='r'&&!pair)continue;
   const drill=kind==='e'&&endingChoices()[j];
   if(kind==='e'&&!drill)continue;
-  open.textContent=drill?drill[0]+' · '+(+n===6?'过去式':'礼貌现在式')+' · '+item.title:kind==='r'?item.title+' · '+pair.join(' → '):kind==='c'?item.title:item[1]+' · '+item[3];
-  open.onclick=()=>{elBy('book').close();if(['c','r','e'].includes(kind)){state.mode='system';state.unit=+n;state.page='system';render();window.scrollTo(0,0);if(kind==='r'||kind==='e'){const btn=document.querySelector('.bookbtn[data-book="'+id+'"]');const group=btn?.closest('details');if(group)group.open=true;btn?.focus({preventScroll:true});btn?.closest('.rule-pair,.end-row')?.scrollIntoView({block:'center'})}}else{
+  const phon=kind==='p'&&soundTasks.get(id);
+  if(kind==='p'&&!phon)continue;
+  open.textContent=phon?phon.word+' · '+item.title:drill?drill[0]+' · '+(+n===6?'过去式':'礼貌现在式')+' · '+item.title:kind==='r'?item.title+' · '+pair.join(' → '):kind==='c'?item.title:item[1]+' · '+item[3];
+  open.onclick=()=>{elBy('book').close();if(['c','r','e','p'].includes(kind)){state.mode='system';state.unit=+n;state.page='system';render();window.scrollTo(0,0);if(kind==='r'||kind==='e'||kind==='p'){const btn=document.querySelector('.bookbtn[data-book="'+id+'"]');const group=btn?.closest('details');if(group)group.open=true;btn?.focus({preventScroll:true});btn?.closest('.rule-pair,.end-row,.phon-question')?.scrollIntoView({block:'center'})}}else{
    state.mode='concert';go(kind==='w'?'words':'grammar');document.querySelector('.bookbtn[data-book="'+id+'"]')?.closest('article')?.scrollIntoView({block:'center'});
   }};
   remove.textContent='移除';remove.dataset.book=id;row.append(open,remove);list.append(row);
  }
- if(!list.children.length)list.textContent='点规则或变形题旁的 ＋，或在单词、语法和课程中点「加入学习集」。';
+ if(!list.children.length)list.textContent='点规则或练习题旁的 ＋，或在单词、语法和课程中点「加入学习集」。';
  if(!elBy('book').open)elBy('book').showModal();
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

@@ -8,8 +8,9 @@ function linkKorean(root){
   const parts=head?[line]:line.split(/([가-힣]+)/);
   const nodes=parts.map(part=>{
    const key=head&&wordData.cards[part]?part:wordData.index[part];
-   if(!wordData.cards[key])return document.createTextNode(part);
-   const b=document.createElement('button');b.type='button';b.className='lookup';b.lang='ko';b.textContent=part;b.dataset.lemma=key;
+   const exercise=p.closest('.phon-question');
+   if(!wordData.cards[key]&&!(exercise&&drillGloss.has(part)))return document.createTextNode(part);
+   const b=document.createElement('button');b.type='button';b.className='lookup';b.lang='ko';b.textContent=part;b.dataset.lemma=key||part;
    b.setAttribute('aria-label',part+' · 查看词卡');return b;
   });
   p.replaceChildren(...nodes);
@@ -73,7 +74,12 @@ document.addEventListener('click',event=>{
  const btn=event.target.closest('button.lookup');if(!btn)return;
  const line=btn.parentElement.textContent,key=btn.dataset.lemma;
  const dialog=document.createElement('dialog');dialog.className='lex-card';dialog.setAttribute('aria-label',key+' 词卡');
- dialog.innerHTML=cardView(key,btn.textContent,line,btn.parentElement.matches('.card-top h2,.vocab-row strong,.end-name strong'));
+ const quiz=btn.closest('.phon-question');
+ const drill=quiz&&soundTasks.get(quiz.dataset.drill);
+ if(drill&&drillGloss.has(drill.word)){
+  const entry=drillGloss.get(drill.word),reading=drill.answer.split('/')[0];
+  dialog.innerHTML=`<form method="dialog"><button aria-label="关闭词卡">×</button></form><div class="lex-orb"><small>${entry.pos}</small><b lang="ko">${drill.word}</b></div><div class="lex-rr"><div><b lang="ko">[${drill.answer.replaceAll('/',' / ')}]</b><small>${readingSteps.roman(reading)}</small></div>${audio(drill.word)}</div><h2>${entry.meaning}</h2><p class="lex-note">${drill.why}</p>`;
+ }else dialog.innerHTML=cardView(key,btn.textContent,line,btn.parentElement.matches('.card-top h2,.vocab-row strong,.end-name strong'));
  const src=dialog.querySelector('.lex-source');if(src)src.textContent=line;
  document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove());
  dialog.addEventListener('click',e=>{

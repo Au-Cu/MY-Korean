@@ -69,6 +69,16 @@ export default {
   await env.DB.batch([env.DB.prepare('DELETE FROM attempts WHERE expires<=unixepoch()'),sql('DELETE FROM sessions WHERE expires<=unixepoch() OR token=?',digest),sql('INSERT INTO sessions VALUES(?,?,unixepoch()+604800)',await hash(t),user.id)]);
   return reply({ok:true},200,{'Set-Cookie':cookie(t,604800)});
  }
+ if(path==='/api/clock'){
+  const u=await session();
+  if(!u||b.owner!==u.id)return fail('账号已切换，请刷新',401);
+  const {device,day,total,today}=b;
+  if(typeof device!=='string'||!/^[a-f0-9]{32}$/.test(device)||typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||
+   !Number.isSafeInteger(total)||!Number.isSafeInteger(today)||today<0||today>total||total<=0)return fail('时长格式无效',400);
+  // Per-device cumulative counters make retries idempotent, including delayed pagehide requests.
+  await sql('INSERT INTO study_sets VALUES(?,?,?,?) ON CONFLICT(user_id,name) DO UPDATE SET value=excluded.value,revision=excluded.revision WHERE excluded.revision>study_sets.revision',u.id,'clock:'+device,JSON.stringify({day,total,today}),total).run();
+  return reply({ok:true});
+ }
  if(path==='/api/save'){
   const u=await session();
   if(!u||b.owner!==u.id)return fail('账号已切换，请刷新',401);

@@ -11,6 +11,7 @@ list.push(...'아 야 어 여 오 요 우 유 으 이 가 나 다 라 마 바 �
 list.push(...fs.readFileSync('card-words.txt','utf8').trim().split(/\r?\n/).map(s=>s.split(' ')[0]));
 list.push(...Object.values(require('./card-data.json').cards).flatMap(x=>x.slice(2,4)));
 list.push('써요','썼어요','돼요','됐어요','되어요','키워요','예뻐요','쉴 거예요');
+for(const line of fs.readFileSync(root+'drills.js','utf8').split(/\r?\n/))if(/^[가-힣]/.test(line))list.push(line.split(' ')[0].replaceAll('_',' '));
 let unique=[...new Set(list)];let manifest=Object.fromEntries(unique.map(s=>[s,'audio/'+crypto.createHash('sha256').update(s).digest('hex').slice(0,16)+'.mp3']));fs.writeFileSync('audio-list.json',JSON.stringify(manifest));console.log(unique.length+' unique audio clips');
 
 

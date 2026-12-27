@@ -415,7 +415,7 @@ function mount(root){
   if(prev)attach(el,prev.textContent);
  }
 }
-return {analyze,attach,mount,steps};
+return {analyze,attach,mount,steps,roman};
 })();
 if(typeof window!=='undefined'){
  window.mountReadings=readingSteps.mount;
