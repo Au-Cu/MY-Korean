@@ -178,7 +178,7 @@ function rulePanel(guide,details=[],i=-1){
  const label=i===0?'音节拆解':i>=42?'读音对照':i>=0?'用法对照':'句型拆解';
  const mark=t=>t.replace(/\[[가-힣ㄱ-ㅎː /]+\]/g,x=>'<b class="rule-reading" lang="ko">'+x+'</b>');
  return `<section class="rule-sheet"><div class="panel-label">${label}</div><h2>${title}</h2>
- <dl class="rule-grid ${i===42?'final-sounds':''}">${rows.map(([when,how])=>`<div class="rule-pair"><dt>${mark(when)}</dt><dd>${mark(how)}</dd></div>`).join('')}</dl>
+ <dl class="rule-grid ${i===42?'final-sounds':''}">${rows.map(([when,how],j)=>`<div class="rule-pair"><dt>${mark(when)}</dt><dd>${mark(how)}${i>=0&&typeof bookButton==='function'?bookButton('r-'+i+'-'+j):''}</dd></div>`).join('')}</dl>
  ${note?'<aside>'+mark(note)+'</aside>':''}
  ${lines.length?'<details><summary>' + (i===0?'更多拼读示例':'更多例子和用法') + '</summary><ul>'+lines.map(t=>'<li>'+mark(t)+'</li>').join('')+'</ul></details>':''}</section>`
 }
