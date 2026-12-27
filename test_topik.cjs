@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync('dist/'+f+'.js','utf8');
 const app=read('app'), start=app.indexOf('const shuffle = (() =>');
 const ctx={render(){},audio:s=>s,state:{},document:{addEventListener(){},querySelector(){return null}},localStorage:{getItem(){return null},setItem(){}}};
-const api=vm.runInNewContext(app.slice(start,app.indexOf('})();',start)+5)+'\n'+read('speech')+'\n'+read('system')+'\n;({gradeMessage,writeLines,pastPapers,examPage,examAction,topikBank,recordedSpeech,current:()=>examRun})',ctx);
+const api=vm.runInNewContext(app.slice(start,app.indexOf('})();',start)+5)+'\n'+read('curriculum')+'\n'+read('speech')+'\n'+read('system')+'\n;({gradeMessage,writeLines,pastPapers,examPage,examAction,topikBank,recordedSpeech,current:()=>examRun})',ctx);
 const {examPage:page,examAction:act,topikBank:bank,current}=api;
 assert.equal(bank.length,48);
 assert.equal(new Set(bank.map(q=>q.ko)).size,48);

@@ -21,6 +21,7 @@ const {chromium}=require('playwright');
   }
   state.mode='system';state.unit=null;go('system');
   audit('directory',0);
+  if(document.querySelector('[aria-label="课程快捷入口"]')||document.querySelectorAll('.section-head [data-go="topik"]').length!==1)fails.push(['directory shortcuts']);
   const ids=[...document.querySelectorAll('.course-card')].map(el=>+el.dataset.unit);
   if(ids.length!==59||new Set(ids).size!==59||ids[0]!==0||ids[18]!==1||ids[58]!==41||!ids.slice(1,18).every(id=>course[id].soundUnit)||document.body.innerText.includes('把韩语连起来'))fails.push(['directory order']);
   ids.forEach((id,k)=>{
