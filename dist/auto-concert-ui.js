@@ -38,23 +38,27 @@
   }
   // Only reviewed matches. A shared syllable is not enough to establish a grammar target.
   const extra={
-    'greeting-myk-2025':[[],[],[48,58]],
-    'thanks-yeongdong-2023':[[],[],[24,48,51,53,58]],
-    'happy-time-seoul-2025':[['시간'],[3],[23,47,51]],
+    'greeting-myk-2025':[[],[],[48]],
+    'thanks-yeongdong-2023':[[],[],[24,48,51,53]],
+    'happy-time-seoul-2025':[['시간'],[3],[23,26,47,51]],
     'enjoyed-yeongdong-2023':[['시간'],[],[6,24]],
     'which-song-seoul-2024':[[],[],[6,24]],
     'last-tour-seoul-2025':[[],[],[43,57]],
     'thank-you-tokyo-2024':[[],[0],[4,13]],
     'photo-fanmeeting-seoul-2026':[[],[],[53]],
     'together-seoul-2025':[['함께'],[],[47]],
-    'safety-yeongdong-2023':[['우리','무대'],[],[4,53]],
+    'safety-yeongdong-2023':[['우리','무대'],[],[4,27,53]],
     'weather-tokyo-2024':[['많이','좋다'],[],[8,52]],
-    'support-tokyo-2024':[['항상'],[],[27]],
+    'support-tokyo-2024':[['항상'],[],[]],
     'tired-seoul-2025':[[],[],[53]]
   };
   function matches(item,kind,value,field){
 
     if(!field)return false;
+    // A shared word like 같이 cannot stand in for a plan or a comparison.
+    if(kind==='course' && value===11 && !/거예요/.test(item.text))return false;
+    if(kind==='course' && value===29 && !/보다/.test(item.text))return false;
+    if(kind==='course' && value===13 && ['thank-you-tokyo-2024','tired-seoul-2025'].includes(item.id))return false;
     return item[field]?.includes(value)||extra[item.id]?.[{word:0,grammar:1,course:2}[kind]]?.includes(value);
   }
   window.preferredClip=word=>candidates('word',word)[0];

@@ -105,12 +105,14 @@ function collectBook(){
 
   const pair=item.guide?.rows[j];
   if(kind==='r'&&!pair)continue;
-  const drill=kind==='e'&&endingChoices()[j];
+  const focused=kind==='e'&&focusedEndings[+n]?.[+j-20];
+  const drill=kind==='e'&&(focused||endingChoices()[j]);
+  const legacy=drill&&!focused&&focusedEndings[+n];
   if(kind==='e'&&!drill)continue;
   const phon=kind==='p'&&soundTasks.get(id);
   if(kind==='p'&&!phon)continue;
-  const title=card?card.title:phon?phon.word+' · '+item.title:drill?drill[0]+' · '+(+n===6?'过去式':'礼貌现在式')+' · '+item.title:kind==='r'?item.title+' · '+pair.join(' → '):kind==='c'?item.title:item[1]+' · '+item[3];
-  const jump=()=>{elBy('book').close();if(card)return card.open();if(['c','r','e','p'].includes(kind)){state.mode='system';state.unit=+n;state.page='system';render();window.scrollTo(0,0);if(kind==='r'||kind==='e'||kind==='p'){const btn=document.querySelector('.bookbtn[data-book="'+id+'"]');const group=btn?.closest('details');if(group)group.open=true;btn?.focus({preventScroll:true});btn?.closest('.rule-pair,.end-row,.phon-question')?.scrollIntoView({block:'center'})}}else{
+  const title=card?card.title:phon?phon.word+' · '+item.title:focused?focused[0]+' · '+item.title:drill?drill[0]+' · '+(+n===6?'过去式':'礼貌现在式')+' · '+(legacy?course[1]:item).title:kind==='r'?item.title+' · '+pair.join(' → '):kind==='c'?item.title:item[1]+' · '+item[3];
+  const jump=()=>{elBy('book').close();if(card)return card.open();if(['c','r','e','p'].includes(kind)){state.mode='system';state.unit=legacy?1:+n;state.page='system';render();window.scrollTo(0,0);if(kind==='r'||kind==='e'||kind==='p'){const btn=document.querySelector('.bookbtn[data-book="'+(legacy?'e-1-'+j:id)+'"]');const group=btn?.closest('details');if(group)group.open=true;btn?.focus({preventScroll:true});btn?.closest('.rule-pair,.end-row,.phon-question')?.scrollIntoView({block:'center'})}}else{
    state.mode='concert';go(kind==='w'?'words':'grammar');document.querySelector('.bookbtn[data-book="'+id+'"]')?.closest('article')?.scrollIntoView({block:'center'});
   }};
   const extra=card?[wordData.index[n],wordData.cards[wordData.index[n]||n]?.[0],j]:phon?[phon.answer,phon.why]:drill?drill.slice(1,4):kind==='w'||kind==='g'?item:[item.sub];
