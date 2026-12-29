@@ -153,13 +153,13 @@ button.sound,button.mini-sound{
 .live-entry{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;font:600 14px system-ui;color:#493589;background:#ffffffdb;border:1px solid #cec1f1;border-radius:13px;text-decoration:none;cursor:pointer}
 .auto-audio-row label:has([data-live-audio]){color:#523591;font-weight:700}
 body:has(.lesson-drawer[open]){overflow:hidden}
-.lesson-drawer[open]{position:fixed;inset:0 auto 0 0;margin:0;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);width:min(88vw,365px);height:100dvh;max-height:none;max-width:none;border:0;border-radius:0 20px 20px 0;color:#252336;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.lesson-drawer[open]{position:fixed;inset:0 auto 0 0;margin:0;padding:env(safe-area-inset-top) 5px env(safe-area-inset-bottom);width:max-content;height:100dvh;max-height:none;max-width:96vw;border:0;border-radius:0 20px 20px 0;color:#252336;background:#fff;display:flex;flex-direction:column;overflow:hidden}
 .lesson-drawer::backdrop{background:#18142c70}
 .lesson-drawer header{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px;font-size:19px}
 .lesson-drawer header button{width:44px;height:44px;border:0;background:#f6f4fd;color:#57438b;font-size:24px;border-radius:50%}
 .lesson-drawer nav{display:block;position:relative;flex:1;min-height:0;margin:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding-bottom:20px}
 .lesson-drawer h3{font-size:13px;color:#73668d;margin:18px 12px 8px}
-.lesson-drawer nav button{display:grid;grid-template-columns:26px minmax(0,1fr) 18px;gap:6px;align-items:center;text-align:left;min-height:48px;padding:10px;width:100%;border:0;border-radius:12px;background:transparent;font-size:15px;color:inherit}
+.lesson-drawer nav button{display:grid;grid-template-columns:max(17px,2ch) auto 12px;gap:4px;align-items:center;text-align:left;min-height:48px;padding:8px 5px;width:100%;border:0;border-radius:12px;background:transparent;font-size:15px;color:inherit}
 .lesson-drawer nav span{font-size:13px;color:#746894}
 .lesson-drawer small{color:#16705d}
 .lesson-drawer nav [aria-current],.course-card:focus{background:#eee9ff;color:#574099;font-weight:700}
