@@ -26,6 +26,15 @@ await p.click('[data-open-lessons]');
 assert.equal(await p.locator('.lesson-drawer [data-unit]').count(),59);
 assert.equal(await p.locator('.lesson-drawer [aria-current]').getAttribute('data-unit'),'3');
 assert(await p.locator('.lesson-drawer [aria-current]').evaluate(e=>e.getBoundingClientRect().top>30&&e.getBoundingClientRect().bottom<innerHeight));
+for(const width of [375,430,768,1280,320]){
+ await p.setViewportSize({width,height:720});
+ assert(await p.locator('.lesson-drawer nav').evaluate(nav=>{
+  const rows=[...nav.children];
+  return nav.scrollWidth<=nav.clientWidth && nav.scrollHeight>nav.clientHeight &&
+    rows.every((r,i)=>(!i||r.offsetTop>=rows[i-1].offsetTop+rows[i-1].offsetHeight)&&
+      (!r.matches('button')||r.offsetWidth>=nav.clientWidth-1&&r.scrollWidth<=r.clientWidth&&r.offsetHeight<100));
+ }), 'vertical drawer at '+width);
+}
 await p.click('.lesson-drawer [data-unit="11"]');
 await p.waitForFunction(()=>state.unit===11);
 await p.click('[data-course-home]');
