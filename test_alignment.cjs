@@ -30,7 +30,7 @@ for(const width of [375,390,430,768,1280,320]){
  await p.setViewportSize({width,height:720});
  assert(await p.locator('.lesson-drawer nav').evaluate(nav=>{
   const rows=[...nav.children];
-  return nav.closest("dialog").offsetWidth<=230 && nav.scrollWidth<=nav.clientWidth && nav.scrollHeight>nav.clientHeight &&
+  return Math.abs(nav.closest("dialog").offsetWidth-Math.min(320,Math.max(240,innerWidth*.7)))<=1 && nav.scrollWidth<=nav.clientWidth && nav.scrollHeight>nav.clientHeight &&
     rows.every((r,i)=>(!i||r.offsetTop>=rows[i-1].offsetTop+rows[i-1].offsetHeight)&&
       (!r.matches('button')||r.offsetWidth>=nav.clientWidth-1&&r.scrollWidth<=r.clientWidth&&r.offsetHeight===48));
  }), 'vertical drawer at '+width);
