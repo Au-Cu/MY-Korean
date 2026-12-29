@@ -153,6 +153,8 @@ const forms=table(`
 있잖아요|있다 → 있- + -잖아요
 `);
 const changes=table(`
+옷|옫|音节末的 ㅅ 读作 ㄷ
+좋습니다|조씀니다|ㅎ 后的 ㅅ 紧音化为 ㅆ，ㅂ 遇 ㄴ 鼻音化为 ㅁ
 싶었어요|시퍼써요|连音 · ㅍ 移到 어 前，ㅆ 移到下一个 어 前
 텐션이|텐셔니|连音 · ㄴ 移到 이 前
 전에|저네|连音 · ㄴ 移到 에 前
@@ -370,6 +372,7 @@ function analyze(text){
   const a=words[i-1],b=words[i],pair=a+' '+b;
   if(/^(갈|볼|먹을|읽을|돌아갈|기다릴)$/.test(a)&&/^(수|수밖에|거예요)$/.test(b)||pair==='만날 거예요')
    boundary(i,null,rows[i].spoken.replace(/^수/,'쑤').replace(/^거/,'꺼'),'修饰名词的 -(으)ㄹ 后，ㅅ → ㅆ、ㄱ → ㄲ（紧音化）');
+  if(pair==='밭 아래')boundary(i,'바','다래','独立实词前，ㅌ → ㄷ，再连到 아래 的 아');
   if(pair==='잘할 뿐만')rows[i].join='뿐 本身以紧音 ㅃ 开头';
   if(pair==='것 같아요')boundary(i,null,'까타요','것 的收音后，ㄱ → ㄲ');
   if(pair==='마지막 날이니까'||pair==='마지막 노래예요')boundary(i,'마지망',null,'ㄱ 遇下一个词的 ㄴ，鼻音化为 ㅇ');
