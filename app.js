@@ -171,14 +171,14 @@ document.addEventListener('input',e=>{if(e.target.matches('.search')){let pos=e.
 
 function concertRule(i,detail){
  const cards=[
-  ['去掉 다，找最后的元音',['ㅏ、ㅗ','加 아요 → 좋아요，가 + 아요 → 가요'],['其他规则元音','加 어요 → 먹어요'],['하다 类','改成 해요 → 기대해요']],
+  ['去掉 다，找最后的元音',['ㅏ、ㅗ · 接 아요','좋 + 아요 → 좋아요，가 + 아요 → 가요'],['其他规则元音 · 接 어요','먹 + 어요 → 먹어요'],['하다 类 · 用 해요','기대하 + 여요 → 기대해요']],
   ['词干后直接接 고 싶어요',['想见','보다 → 보고 싶어요'],['想吃','먹다 → 먹고 싶어요'],['问对方','보고 싶어요?（想见吗？）']],
-  ['说已经发生的事',['ㅏ、ㅗ','加 았어요 → 갔어요'],['其他规则元音','加 었어요 → 먹었어요'],['하다 类','变成 했어요']],
-  ['邀请对方一起做',['ㅏ、ㅗ','같이 가요（一起去吧）'],['其他规则元音','같이 먹어요（一起吃吧）'],['르 不规则','부르다 去 ㅡ，前一音节补 ㄹ，부 的 ㅜ 选 러 → 같이 불러요']],
-  ['请对方做一件事',['ㅏ、ㅗ','아 주세요 → 앉아 주세요'],['其他规则元音','어 주세요 → 읽어 주세요'],['하다 类','해 주세요 → 기대해 주세요']],
-  ['谢谢对方做了某件事',['ㅏ、ㅗ','오 + 아 → 와 줘서 고마워요'],['其他规则元音','읽어 줘서 고마워요'],['하다 类','응원해 줘서 고마워요']],
+  ['说已经发生的事',['ㅏ、ㅗ · 接 았어요','가 + 았어요 → 갔어요'],['其他规则元音 · 接 었어요','먹 + 었어요 → 먹었어요'],['하다 类 · 用 했어요','하 + 였어요 → 했어요']],
+  ['邀请对方一起做',['ㅏ、ㅗ','같이 가요（一起去吧）'],['其他规则元音','같이 먹어요（一起吃吧）'],['르 不规则 · 前一音节补 ㄹ，부 的 ㅜ 选 러','부르 + 어요 → 불러요。같이 불러요（一起唱吧）']],
+  ['请对方做一件事',['ㅏ、ㅗ · 接 아 주세요','앉 + 아 주세요 → 앉아 주세요'],['其他规则元音 · 接 어 주세요','읽 + 어 주세요 → 읽어 주세요'],['하다 类 · 用 해 주세요','기대하 + 여 주세요 → 기대해 주세요']],
+  ['谢谢对方做了某件事',['ㅏ、ㅗ · 接 아','오 + 아 → 와。와 줘서 고마워요'],['其他规则元音','읽어 줘서 고마워요'],['하다 类','응원해 줘서 고마워요']],
   ['礼貌式配合语调提问',['ㅏ、ㅗ','알다 → 알아요?（知道吗？）'],['其他规则元音','먹다 → 먹어요?（吃吗？）'],['하다 类','준비하다 → 준비해요?（做准备吗？）']],
-  ['先找比较基准，再听判断',['基准 + 보다','어제보다（比昨天）'],['形容词 + 것 같아요','无收音加 ㄴ，普通收音加 은，ㄹ 换成 ㄴ → 좋은 것 같아요'],['描述正在做的事','用 는 → 노래하는 것 같아요。ㄹ 遇 ㄴ 脱落，如 살다 → 사는 것 같아요']]
+  ['先找比较基准，再听判断',['基准 + 보다','어제보다（比昨天）'],['形容词 · 无收音加 ㄴ，普通收音加 은，ㄹ 换成 ㄴ','좋 + 은 → 좋은。좋은 것 같아요'],['描述正在做的事 · 用 는','노래하 + 는 → 노래하는。노래하는 것 같아요。ㄹ 遇 ㄴ 脱落，如 살다 → 사는 것 같아요']]
  ];
  const [title,...rows]=cards[i];
  return rulePanel({title,rows},[detail]);
@@ -187,9 +187,13 @@ function rulePanel(guide,details=[],i=-1){
  const {title,rows,note}=guide;
  const lines=details.filter(Boolean).flatMap(t=>t.match(/[^。；]+[。；]?/g)||[]).filter(t=>t.trim());
  const label=i===0?'音节拆解':i>=42?'读音对照':i>=0?'用法对照':'句型拆解';
+ const ruleExample=text=>{
+  if(text.includes('\n'))return '<ol class="derive">'+text.split('\n').map(x=>'<li>'+mark(x)+'</li>').join('')+'</ol>';
+  return text.split(/(?<=。)|，(?=[가-힣]+ (?:\+|→))/).filter(Boolean).map(x=>'<span class="rule-example">'+mark(x)+'</span>').join('');
+ };
  const mark=t=>t.replace(/\[[가-힣ㄱ-ㅎː /]+\]/g,x=>'<b class="rule-reading" lang="ko">'+x+'</b>');
  return `<section class="rule-sheet"><div class="panel-label">${label}</div><h2>${title}</h2>
- <dl class="rule-grid ${i===42?'final-sounds':''}">${rows.map(([when,how],j)=>`<div class="rule-pair"><dt>${mark(when)}</dt><dd>${mark(how)}${i>=0&&typeof bookButton==='function'?bookButton('r-'+i+'-'+j):''}</dd></div>`).join('')}</dl>
+ <dl class="rule-grid ${i===42?'final-sounds':''}">${rows.map(([when,how],j)=>`<div class="rule-pair"><dt>${mark(when)}</dt><dd>${ruleExample(how)}${i>=0&&typeof bookButton==='function'?bookButton('r-'+i+'-'+j):''}</dd></div>`).join('')}</dl>
  ${note?'<aside>'+mark(note)+'</aside>':''}
  ${lines.length?'<details><summary>' + (i===0?'更多拼读示例':'更多例子和用法') + '</summary><ul>'+lines.map(t=>'<li>'+mark(t)+'</li>').join('')+'</ul></details>':''}</section>`
 }
