@@ -168,3 +168,31 @@ body:has(.lesson-drawer[open]){overflow:hidden}
 .targeted .end-name,.targeted .end-result{grid-column:1/-1}
 .targeted .end-row>button{min-height:44px;padding:8px 2px;word-break:keep-all}
 .targeted .end-name{justify-content:flex-start;gap:8px;flex-wrap:wrap}.targeted .end-name span{font-size:14px;color:#645b78;flex:1 1 100px}.targeted .end-name strong{white-space:nowrap}
+.rule-grid:not(.final-sounds) .rule-pair{display:block}
+.rule-grid:not(.final-sounds) dt{margin-bottom:6px;line-height:1.55}
+.rule-grid dd{line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.reading-steps a[data-explain]{color:#61449b;text-decoration:underline;text-decoration-color:#bca9ea;text-underline-offset:3px}
+
+.return-example{margin-left:16px}
+.time-panel{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padding:20px}
+.time-panel dl{margin:0}
+.time-panel dd{margin:0}
+.time-panel .daily{margin-top:18px;border-top:1px solid #ece9f4;padding-top:12px}
+.daily>div,.daily li{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.daily h3{font-size:16px;margin:0}
+.daily select{font:inherit;font-size:14px;border:1px solid #d8d1f3;background:white;color:#574099;padding:7px;border-radius:12px;min-height:40px}
+.daily ol{list-style:none;margin:8px 0 0;padding:0;max-height:32dvh;overflow-y:auto}
+.daily li{padding:11px 0;font-size:14px;border-bottom:1px solid #f0edf7}
+.daily b{font-variant-numeric:tabular-nums;color:#59408a}
+.time-panel .unassigned{font-size:12px;margin-bottom:0}
+.time-panel p:empty{display:none}
+@media(max-width:360px){.daily li{font-size:13px}.time-panel{padding:16px}}
+
+.rule-example{display:block}
+.derive{margin:4px 0;padding-left:1.5em;list-style:decimal;line-height:1.65}
+.derive li+li{margin-top:5px}
+.derive li::marker{color:#8871ba;font-weight:600}
+.reading-note{font-size:14px;line-height:1.65;font-weight:400;margin:6px 0;color:#464057}
+.reading-note>span:first-child{color:#716981;margin-right:10px}
+.reading-note a[data-explain]{color:#504364;text-decoration-color:#c3b2ea}
+.reading-note a[data-explain] li{text-decoration:underline;text-decoration-color:#c3b2ea;text-underline-offset:3px}

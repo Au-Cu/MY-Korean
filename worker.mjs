@@ -91,11 +91,20 @@ export default {
  if(path==='/api/clock'){
   const u=await session();
   if(!u||b.owner!==u.id)return fail('账号已切换，请刷新',401);
-  const {device,day,total,today}=b;
+  const {device,day,total,today,days={}}=b;
+  const validDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+  if(!days||typeof days!=='object'||Array.isArray(days)||!validDate(day)||
+    Object.entries(days).some(([d,t])=>!validDate(d)||!Number.isSafeInteger(t)||t<0)||
+    (days[day]??today)!==today||Object.values({...days,[day]:today}).reduce((a,b)=>a+b,0)>total)return fail('每日时长无效',400);
   if(typeof device!=='string'||!/^[a-f0-9]{32}$/.test(device)||typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||
    !Number.isSafeInteger(total)||!Number.isSafeInteger(today)||today<0||today>total||total<=0)return fail('时长格式无效',400);
   // Per-device cumulative counters make retries idempotent, including delayed pagehide requests.
-  await sql('INSERT INTO study_sets VALUES(?,?,?,?) ON CONFLICT(user_id,name) DO UPDATE SET value=excluded.value,revision=excluded.revision WHERE excluded.revision>study_sets.revision',u.id,'clock:'+device,JSON.stringify({day,total,today}),total).run();
+  // Merge dates atomically so an older browser cannot discard earlier daily totals.
+  if(today)days[day]=today;
+  await sql(`INSERT INTO study_sets VALUES(?,?,?,?) ON CONFLICT(user_id,name) DO UPDATE SET
+   value=json_patch(json_set(study_sets.value,'$.days',json_patch(coalesce(json_extract(study_sets.value,'$.days'),'{}'),
+     json_object(json_extract(study_sets.value,'$.day'),json_extract(study_sets.value,'$.today')))),excluded.value),
+   revision=excluded.revision WHERE excluded.revision>study_sets.revision`,u.id,'clock:'+device,JSON.stringify({day,total,today,days}),total).run();
   return reply({ok:true});
  }
  if(path==='/api/save'){

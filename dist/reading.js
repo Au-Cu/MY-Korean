@@ -329,13 +329,19 @@ const joining=table(`
 거예요|것 → 거（口语）。거 没有收音，接 예요 → 거예요。
 `);
 function steps(w,form){
- if(w==='입니다')return ['이다 去掉 다，留下 이-。','이- 没有收音，选 -ㅂ니다。','이 + ㅂ → 입，再接 니다 → 입니다。'];
- if(w.endsWith('입니다'))return [w.slice(0,-3)+' 后接 이다（是）。去掉 다，留下 이-。','이- 没有收音，正式陈述选 -ㅂ니다。','이 + ㅂ → 입，接 니다 → 입니다。合起来写 '+w+'。'];
+ if(['듣다','걷다'].includes(wordData.index[w])&&['들어','들으면서','걸어요'].includes(w)){
+  const root=wordData.index[w],ending={들어:'어',들으면서:'으면서',걸어요:'어요'}[w];
+  const base=root==='듣다'?'들':'걸';
+  return [root+' 去掉 다，留下 '+root[0]+'-。','接元音开头的 -'+ending+'，这里的 ㄷ 变为 ㄹ。',base+' + '+ending+' → '+w];
+ }
+ if(w==='에스파입니다')return ['에스파 是组合名，正式介绍用 이다。','이다 去掉 다，留下 이-。','이 没有收音，接 -ㅂ니다。','이 + ㅂ → 입。','입 + 니다 → 입니다。','에스파 + 입니다 → 에스파입니다。'];
+ if(w==='입니다')return ['이다 去掉 다，留下 이-。','이- 没有收音，选 -ㅂ니다。','이 + ㅂ → 입。입 + 니다 → 입니다。'];
+ if(w.endsWith('입니다'))return [w.slice(0,-3)+' 后接 이다（是）。去掉 다，留下 이-。','이- 没有收音，正式陈述选 -ㅂ니다。','이 + ㅂ → 입。입 + 니다 → 입니다。合起来写 '+w+'。'];
  if(joining[w])return [].concat(joining[w]);
  if(!form)return [];
  const stem=wordData.index[w]?.replace(/다$/,'');
  if(w.endsWith('해요')&&stem?.endsWith('하'))return [stem+'다 去掉 다，留下 '+stem+'-。하다 类用 -여요。',stem+' + 여요 → '+stem+'여요 → '+w+'（하여 → 해）。'];
- if(w.endsWith('합니다'))return [stem+'다 去掉 다，留下 '+stem+'-。하 没有收音，选 -ㅂ니다。','하 + ㅂ → 합，接 니다 → 합니다。合起来写 '+w+'。'];
+ if(w.endsWith('합니다'))return [stem+'다 去掉 다，留下 '+stem+'-。하 没有收音，选 -ㅂ니다。','하 + ㅂ → 합。합 + 니다 → 합니다。合起来写 '+w+'。'];
  if(['춰요','춤춰요'].includes(w))return [stem+'다 → '+stem+'-。元音 ㅜ，选 -어요。',stem+' + 어요 → '+stem+'어요 → '+w+'（ㅜ + ㅓ → ㅝ）。'];
  if(['먹어요','좋아요','있어요','없어요','웃어요','입어요','알아요','같아요','싶어요','찍어요'].includes(w)){
   const ending=w.slice(-2);
@@ -389,6 +395,76 @@ function analyze(text){
  for(const r of rows)r.rr=roman(r.spoken);
  return rows;
 }
+function grammarLesson(w,form,previous,next){
+ if(['만나요','나요','나아요'].includes(w))return 1;
+ if(['전에','후에'].includes(w))return 31;
+ if(w==='지역에'&&next==='따라')return 40;
+ if(w==='작년에'&&next==='비해'||['명으로','명에서'].includes(w))return 39;
+ if(w==='주세요'&&previous!=='기다려'&&previous!=='기대해'&&previous!=='찍어')return 17;
+ if(w==='있잖아요'||w==='즐기려면')return null;
+ if(/입니다$/.test(w))return 3;
+ if(/싶/.test(next||'')&&w.endsWith('고')||/^싶/.test(w)||/^(주세요|기다려|기대해)$/.test(w))return 9;
+ if(/^있/.test(next||'')&&w.endsWith('고')||previous?.endsWith('고')&&/^있/.test(w))return 12;
+ if(next==='거예요'||w==='거예요')return 11;
+ if(w==='볼'&&next==='수'||w==='수'&&next==='있다'||w==='있다'&&previous==='수')return 41;
+ if(next==='수'||w==='수'||previous==='수')return 14;
+ if(next==='수밖에'||w==='수밖에'||previous==='수밖에')return 38;
+ if(w==='때도')return 16;
+ if(w==='해요'&&previous?.endsWith('다고'))return 33;
+ if(/^(먹어|들어|가볼까요|보내봐요)$/.test(w)||/^(먹어|들어)$/.test(previous)&&/^(보세요|봐요)$/.test(w))return 26;
+ if(next==='볼')return 41;
+ if(/^(맞아주셔서|줘서|바빠서|기뻐서|싶어서|매진돼서)$/.test(w))return 10;
+ if(/^(한|세|명이)$/.test(w))return 20;
+ if(/^(원이에요|삼월이에요)$/.test(w))return 21;
+ for(const [part,id] of [['话题',2],['主语',2],['宾语',4],['是……（正式）',3],['是……',3],['时间或地点',5],['在、从',5],['从……起',15],['直到',15],['也',16],['只',16],['因为是……',19],['比',29],['不仅',36],['引用“是……”',33]]){
+  if(form.endsWith('· '+part))return id;
+ }
+ const groups=[
+ [41,/^(높아졌다고|중요하다고)$/],[40,/^(따라|늘어남에)$/],[39,/^비해$/],[37,/더라도$/],[36,/^(뿐만|아니라|잘할)$/],[35,/^(배우게|좋아하게|됐어요)$/],[34,/느라고$/],[33,/다고$|^공연이라고$/],[32,/려고$/],[31,/^(전에|후에|출발하기|도착한)$/],[30,/면서$/],[29,/보다$/],[28,/지만$/],[27,/면$/],[25,/^(끝나지|가지|않아요|않았어요)$/],[24,/^(계세요|오세요)|셨/],[23,/^(작은|좋은|행복한)$/],[22,/^(있어요|없어요)$/],[19,/니까$/],[18,/세요$/],[13,/고$/],[7,/나요$|^어때요$/],[6,/었|았|했|갔|왔|봤|졌|웠|섰|쳤|났/],[3,/예요$|이에요$/],[1,/아요$|어요$|해요$|가요$|봐요$|와요$|셔요$|춰요$|쉬어요$/]
+ ];
+ if(w==='안녕하세요')return null;
+ return groups.find(([,re])=>re.test(w))?.[0]??null;
+}
+function soundLesson(note){
+ return [['口盖',47],['腭化',47],['流音',50],['鼻音',48],['送气',51],['间音',56],['紧音',53],['紧读',53],['连音',43],['独立实词',44],['连读',43],['ㅎ 脱落',52],['ㄴ 添加',55]].find(([term])=>note.includes(term))?.[1]??null;
+}
+function orderedSteps(parts){
+ const result=[];
+ for(const part of parts){
+  for(const sentence of part.split(/(?<=。)/).filter(Boolean)){
+   const pieces=sentence.replace(/（[^）]*）/g,m=>m.replaceAll(' → ',' ⇒ ')).split(' → ');
+   if(pieces.length<3)result.push(sentence);
+   else{
+    const clean=x=>x.replaceAll(' ⇒ ',' → ');
+    result.push(clean(pieces[0]+' → '+pieces[1]));
+    for(let i=2;i<pieces.length;i++){
+     const prev=pieces[i-1].split(/[，。]/).pop().replace(/（[^）]*）/g,'');
+     result.push(clean(prev+' → '+pieces[i]));
+    }
+   }
+  }
+ }
+ return result;
+}
+function explain(line,label,value,target){
+ const p=document.createElement('div');p.className='reading-note';
+ const parts=Array.isArray(value)?orderedSteps(value):[value];
+ const tag=document.createElement('span');tag.textContent=label;p.append(tag);
+ const text=document.createElement(target==null?'span':'a');
+ if(target!=null){
+  text.href='#lesson-'+lessonNumber(target);text.dataset.explain=target;
+  text.title='第 '+lessonNumber(target)+' 课 · '+course[target].title;
+  text.setAttribute('aria-label',parts.join(' ')+'，查看'+text.title);
+ }
+ if(parts.length===1)text.textContent=parts[0];
+ else{
+  const ol=document.createElement('ol');ol.className='derive';
+  for(const step of parts){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+  text.append(ol);
+ }
+ p.append(text);line.append(p);
+}
+
 function attach(el,text){
  if(!el||!text||el.dataset.steps)return;
  const words=text.match(/[가-힣]+/g)||[];
@@ -401,12 +477,13 @@ function attach(el,text){
  box.append(summary,body);
  const add=(node,tag,value)=>{const e=document.createElement(tag);e.textContent=value;node.append(e);return e};
  add(body,'small','按常见连读示范，停顿时读法可能不同。罗马音辅助跟读。');
- for(const {w,form,spoken,why,join,rr} of rows){
+ for(const [position,{w,form,spoken,why,join,rr}] of rows.entries()){
   const line=add(body,'div','');
   add(line,'strong',w+' → ['+spoken+'] · '+rr);
-  steps(w,form).forEach((value,i)=>add(line,'p',(i===0?'构成　':'→ ')+value));
-  if(why)add(line,'p','音变　'+why);
-  if(join)add(line,'p','连读　'+join);
+  const target=grammarLesson(w,form,rows[position-1]?.w,rows[position+1]?.w);
+  const build=steps(w,form);if(build.length)explain(line,'构成',build,target);
+  if(why)explain(line,'音变',why,soundLesson(why));
+  if(join)explain(line,'连读',join,soundLesson(join));
   if(!form&&!why&&!join)add(line,'p','按原音节读，无额外变化。');
   if(spoken.length>1)add(line,'small',Array.from(spoken,(c,i)=>c+' '+(i&&spoken[i-1].charCodeAt(0)%28===(44032+8)%28&&Math.floor((c.charCodeAt(0)-44032)/588)===5?'l'+roman(c).slice(1):roman(c))).join(' · '));
  }
@@ -432,3 +509,19 @@ if(typeof window!=='undefined'){
  };
  readingSteps.mount(document);
 }
+
+if(typeof document!=='undefined')document.addEventListener('click',e=>{
+ const a=e.target.closest('a[data-explain]');if(!a)return;
+ e.preventDefault();
+ const root=document.querySelector('#content'),target=Number(a.dataset.explain);
+ const before={mode:state.mode,page:state.page,unit:state.unit};
+ const old=[...root.childNodes],offset=scrollY;
+ root.replaceChildren();state.mode='system';state.page='system';state.unit=target;render();
+ const back=document.createElement('button');back.className='text-button return-example';back.textContent='‹ 返回例句';
+ root.querySelector('[data-open-lessons]').after(back);
+ back.onclick=()=>{
+  Object.assign(state,before);render();root.replaceChildren(...old);
+  a.focus({preventScroll:true});window.scrollTo({top:offset,behavior:'instant'});
+ };
+ window.scrollTo({top:0,behavior:'instant'});
+});
