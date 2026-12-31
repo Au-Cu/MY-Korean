@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, 'dist');
 const fixed = new Set(['index.html','app.js','curriculum.js','speech.js','system.js','style.css',
-  'auto-concert-examples.js','auto-concert-ui.js']);
+  'auto-concert-examples.js','auto-concert-ui.js','drills.js','resume.js','reading.js','study-time.js']);
 function allowed(name) {
   return fixed.has(name) || /^audio\/[a-f0-9]{16}\.mp3$/.test(name) ||
     /^live-audio\/[a-f0-9]{64}\.(wav|mp3)$/.test(name);
