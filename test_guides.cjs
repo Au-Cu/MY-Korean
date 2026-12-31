@@ -26,3 +26,12 @@ console.log(course.flatMap(c=>c.guide.rows).length,'rule examples checked');
 for(const c of course)c.guide.rows.forEach(([,example],j)=>{
  if(example.includes('\n'))assert(c.guide.leads?.[j]?.trim(),c.title+' needs an introduction for step '+j);
 });
+
+for (const {guide:g} of course) {
+ if(!g.split)continue;
+ assert.equal(new Set(g.keys).size,g.rows.length);
+ for(const [old,children] of Object.entries(g.split)){
+  assert(!g.keys.includes(+old));
+  assert(children.length>1&&children.every(k=>g.keys.includes(k)));
+ }
+}

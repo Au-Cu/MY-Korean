@@ -63,6 +63,21 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  }
  await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
  assert.deepEqual(JSON.parse(saved.get('my-book').value).map(([id])=>id),[]);
+ const stamp=Date.now()-86400000;
+ saved.set('my-book',{name:'my-book',revision:100,value:JSON.stringify([['r-3-3',stamp]])});
+ await p.reload();await p.waitForFunction(()=>typeof unitPage==='function');
+ await p.evaluate(()=>{state.mode='system';state.page='system';state.unit=3;render()});
+ assert.equal(await p.locator('.rule-pair').count(),10);
+ assert.equal(await p.locator('.rule-save[aria-pressed=true]').count(),2);
+ await p.click('[data-book="r-3-130"]');
+ await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('已同步'));
+ assert.deepEqual(JSON.parse(saved.get('my-book').value),[['r-3-131',stamp]]);
+ await p.reload();await p.waitForFunction(()=>typeof unitPage==='function');
+ await p.click('#mybook');
+ assert.match(await p.locator('#book p button:first-child').first().textContent(),/가수였어요/);
+ await p.click('#book p button:first-child');
+ assert.equal(await p.locator('.rule-save[aria-pressed=true]').count(),1);
+ assert.equal(await p.evaluate(()=>document.activeElement.dataset.book),'r-3-131');
  console.log('rule save, reload, jump, remove passed');
  }finally{await b.close()}
 })();

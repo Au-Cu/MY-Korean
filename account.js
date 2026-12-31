@@ -65,6 +65,14 @@ function bookEntries(){
    saved.set(id,Number.isSafeInteger(time)&&time>0&&time<=8640000000000000?time:0);
   else bookDamaged=true;
  }
+ // Expand pre-split bookmarks once in memory. The next edit saves the individual IDs.
+ for(const [id,time] of [...saved]){
+  const [kind,n,j]=id.split('-');
+  const children=kind==='r'&&course[n]?.guide?.split?.[j];
+  if(!children)continue;
+  saved.delete(id);
+  for(const key of children)saved.set('r-'+n+'-'+key,time);
+ }
  bookRaw=raw;bookCache=saved;
  return saved;
 }
@@ -103,7 +111,7 @@ function collectBook(){
  for(const [id,time] of bookEntries()){
   const [kind,n,j]=id.split('-'),card=kind==='k'&&savedLex(id),item=kind==='k'?card:({w:words,g:grammar,c:course,r:course,e:course,p:course})[kind][n];if(!item)continue;
 
-  const pair=item.guide?.rows[j];
+  const pair=item.guide?.rows[item.guide.keys?item.guide.keys.indexOf(Number(j)):j];
   if(kind==='r'&&!pair)continue;
   const focused=kind==='e'&&focusedEndings[+n]?.[+j-20];
   const drill=kind==='e'&&(focused||endingChoices()[j]);

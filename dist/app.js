@@ -178,14 +178,15 @@ function concertRule(i,detail){
   ['请对方做一件事',['ㅏ、ㅗ · 接 아 주세요','앉 + 아 주세요 → 앉아 주세요'],['其他规则元音 · 接 어 주세요','읽 + 어 주세요 → 읽어 주세요'],course[9].guide.rows[3]],
   ['谢谢对方做了某件事',['ㅏ、ㅗ · 接 아','오 + 아 → 와。와 줘서 고마워요'],['其他规则元音 · 接 어','읽 + 어 → 읽어。읽어 줘서 고마워요'],['하다 类 · 用 해','응원하 + 여 → 응원해。응원해 줘서 고마워요']],
   ['礼貌式配合语调提问',['ㅏ、ㅗ · 接 아요','알 + 아요 → 알아요?（知道吗？）'],['其他规则元音 · 接 어요','먹 + 어요 → 먹어요?（吃吗？）'],['하다 类 · 用 해요','준비하 + 여요 → 준비해요?（做准备吗？）']],
-  ['先找比较基准，再听判断',['比较基准 · 用 보다','어제 + 보다 → 어제보다（比昨天）'],['形容词 · 无收音加 ㄴ，普通收音加 은，ㄹ 换成 ㄴ','좋 + 은 → 좋은。좋은 것 같아요'],['描述正在做的事 · 用 는','노래하 + 는 → 노래하는。노래하는 것 같아요。ㄹ 遇 ㄴ 脱落，如 살다 → 사는 것 같아요']]
+  ['先找比较基准，再听判断',['比较基准 · 用 보다','어제 + 보다 → 어제보다（比昨天）'],['形容词、无收音 · 加 ㄴ','예쁘 + ㄴ → 예쁜。예쁜 것 같아요'],['形容词、普通收音 · 加 은','좋 + 은 → 좋은。좋은 것 같아요'],['形容词、ㄹ 收音 · 去 ㄹ 加 ㄴ','멀다 去掉 다，留下 멀-。\n去掉 ㄹ，留下 머-。\n머 + ㄴ → 먼。먼 것 같아요。'],['动作、无收音 · 用 는','노래하 + 는 → 노래하는。노래하는 것 같아요。'],['动作、普通收音 · 用 는','먹 + 는 → 먹는。먹는 것 같아요。'],['动作、ㄹ 收音 · 去 ㄹ 加 는','살다 去掉 다，留下 살-。\n去掉 ㄹ，留下 사-。\n사 + 는 → 사는。사는 것 같아요。']]
  ];
  const [title,...rows]=cards[i];
  const leads={
   0:course[1].guide.leads,
   2:{0:'以 가다（去）为例',2:'以 하다（做）为例'},
   3:{2:'以 부르다（唱）为例'},
-  4:{2:course[9].guide.leads[3]}
+  4:{2:course[9].guide.leads[3]},
+  7:{3:"以 멀다（远）为例",6:"以 살다（住）为例"}
  }[i];
  return rulePanel({title,rows,leads},[detail]);
 }
@@ -199,7 +200,7 @@ function rulePanel(guide,details=[],i=-1){
  };
  const mark=t=>t.replace(/\[[가-힣ㄱ-ㅎː /]+\]/g,x=>'<b class="rule-reading" lang="ko">'+x+'</b>');
  return `<section class="rule-sheet"><div class="panel-label">${label}</div><h2>${title}</h2>
- <dl class="rule-grid ${i===42?'final-sounds':''}">${rows.map(([when,how],j)=>`<div class="rule-pair"><dt>${mark(when)}</dt><dd>${ruleExample(how,j)}${i>=0&&typeof bookButton==='function'?bookButton('r-'+i+'-'+j):''}</dd></div>`).join('')}</dl>
+ <dl class="rule-grid ${i===42?'final-sounds':''}">${rows.map(([when,how],j)=>`<div class="rule-pair"><dt>${mark(when)}</dt><dd>${ruleExample(how,j)}${i>=0&&typeof bookButton==='function'?bookButton('r-'+i+'-'+(guide.keys?.[j]??j)):''}</dd></div>`).join('')}</dl>
  ${note?'<aside>'+mark(note)+'</aside>':''}
  ${lines.length?'<details><summary>' + (i===0?'更多拼读示例':'更多例子和用法') + '</summary><ul>'+lines.map(t=>'<li>'+mark(t)+'</li>').join('')+'</ul></details>':''}</section>`
 }
