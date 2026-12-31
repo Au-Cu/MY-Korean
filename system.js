@@ -826,7 +826,7 @@ function endingLab(i){
  if(focusedEndings[i])return '<div class="ending-lab targeted"><b>选一选 · '+course[i].title+'</b>'+focusedEndings[i].map(([prompt,right,wrong,why,line],j)=>
  '<div class="end-row"><div class="end-name"><strong>'+prompt.split(' · ')[0]+'</strong><span>'+prompt.split(' · ')[1]+'</span>'+(typeof bookButton==='function'?bookButton('e-'+i+'-'+(20+j)):'')+'</div>'+
  ((i+j)%2?[wrong,right]:[right,wrong]).map(x=>'<button data-ending="'+(x===right?'yes':'no')+'">'+x+'</button>').join('')+
- '<div hidden class="end-result"><span role="status"></span> '+why+'<br>'+line+' '+audio(line)+'</div></div>').join('')+'</div>';
+ '<div hidden class="end-result"><span role="status"></span> '+trainingSteps(why.match(/[^。]+。?/g))+'<br>'+line+' '+audio(line)+'</div></div>').join('')+'</div>';
 
  if(![1,6].includes(i))return '';
  const past=i===6;
@@ -849,11 +849,35 @@ function endingChoices(){return [
  ['부르다','불러요','불렀어요','르 不规则，前一音节补 ㄹ，부 的元音是 ㅜ，后接 러。对比 모르다 → 몰라요。','부러요','부렀어요']
  ];
 }
+function trainingSteps(parts){
+ return '<ol class="derive">'+parts.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+}
+function endingExplanation(base,now,then,why,past){
+ const stem=base.slice(0,-1);
+ const rule={
+ '가다':'末尾是 ㅏ，两个 ㅏ 合并。'+(past?'保留过去标记的 ㅆ。':''),
+ '먹다':'元音是 ㅓ，保留收音 ㄱ。',
+ '좋다':'元音是 ㅗ，书写时保留 ㅎ。',
+ '하다':'하다 类接 여，하여 缩成 해。',
+ '오다':'ㅗ 和 ㅏ 合成 ㅘ。','보다':'ㅗ 和 ㅏ 合成 ㅘ。',
+ '주다':'ㅜ 和 ㅓ 合成 ㅝ。','마시다':'末尾是 ㅣ，和 ㅓ 合成 ㅕ。',
+ '쓰다':'去掉 ㅡ。前面没有音节，选 어。',
+ '바쁘다':'去掉 ㅡ。前面 바 的元音是 ㅏ，选 아。',
+ '듣다':'表示“听”的 듣 遇元音时 ㄷ 变 ㄹ，得到 들-。',
+ '고맙다':'ㅂ 遇元音变 우，得到 고마우-。ㅜ 和 ㅓ 合成 ㅝ。',
+ '부르다':'부 补收音 ㄹ，写成 불。르 变 러，因为 부 的元音是 ㅜ。'
+ }[base];
+ if(!rule)return why;
+ const suffix=base==='하다'?(past?'였어요':'여요'):['가다','좋다','오다','보다','바쁘다'].includes(base)?(past?'았어요':'아요'):(past?'었어요':'어요');
+ const parts=[base+' 去掉 다，留下 '+stem+'-。',rule,stem+' + '+suffix+' → '+(past?then:now)];
+ if(['듣다','고맙다','부르다'].includes(base))parts.push(why.slice(why.indexOf('。')+1));
+ return trainingSteps(parts.filter(Boolean));
+}
 function endingRows(i,past,choices){
  return `<div class="ending-lab"><b>选一选 · ${past?'过去式':'礼貌现在式'}</b><p>先去掉 다，再找最后的元音。点一个答案看推导、听正确发音。</p>${choices.map(([base,now,then,why,wrong,wrongPast],j)=>{
  const right=past?then:now,opts=[right,past?wrongPast:wrong];if((j*3+1)%5<2)opts.reverse();
- return (j===4?'<details><summary>元音合并与 ㅡ 脱落</summary>':j===10?'</details><details><summary>ㄷ、ㅂ、르 不规则</summary>':'')+`<div class="end-row"><div class="end-name"><strong lang="ko">${base}</strong>${typeof bookButton==="function"?bookButton("e-"+i+"-"+j):""}</div>${opts.map(x=>`<button type="button" data-ending="${x===right?'yes':'no'}">${x}</button>`).join('')}<div hidden class="end-result"><span role="status"></span> ${why}<br>${now} ${audio(now)} → ${then} ${audio(then)}</div></div>`
- }).join('')}</details><details><summary>还有哪些常见例外？</summary><p>ㅅ 脱落的例子是 짓다 → 지어요，但 웃다 → 웃어요 保留 ㅅ。部分 ㅎ 形容词会合并，如 그렇다 → 그래요、빨갛다 → 빨개요。좋다 仍写 좋아요，读 [조아요]。되다 → 되어요 → 돼요，过去是 됐어요。</p></details></div>`
+ return (j===4?'<details><summary>元音合并与 ㅡ 脱落</summary>':j===10?'</details><details><summary>ㄷ、ㅂ、르 不规则</summary>':'')+`<div class="end-row"><div class="end-name"><strong lang="ko">${base}</strong>${typeof bookButton==="function"?bookButton("e-"+i+"-"+j):""}</div>${opts.map(x=>`<button type="button" data-ending="${x===right?'yes':'no'}">${x}</button>`).join('')}<div hidden class="end-result"><span role="status"></span> ${endingExplanation(base,now,then,why,past)}现在　${now} ${audio(now)}<br>过去　${then} ${audio(then)}</div></div>`
+ }).join('')}</details><details><summary>还有哪些常见例外？</summary><p>ㅅ 脱落的例子是 짓다 → 지어요，但 웃다 → 웃어요 保留 ㅅ。部分 ㅎ 形容词会合并，如 그렇다 → 그래요、빨갛다 → 빨개요。좋다 仍写 좋아요，读 [조아요]。되다 去掉 다 后接 어요，得到 되어요。되어 缩成 돼，写 돼요。过去是 됐어요。</p></details></div>`
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-ending]');if(!b)return;

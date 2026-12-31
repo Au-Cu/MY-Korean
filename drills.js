@@ -249,7 +249,7 @@ function drillLab(i){
   const opts=[answer,wrong];if(Math.random()<.5)opts.reverse();
   return `<div class="phon-question" data-drill="${id}"><div class="end-name"><strong lang="ko">${word}</strong>${typeof bookButton==='function'?bookButton(id):''}</div>
   <div class="phon-options">${opts.map(o=>`<button lang="ko" data-reading-choice="${o}">[${o.replaceAll('/',' / ')}]</button>`).join('')}</div>
-  <div class="phon-answer" hidden><div><b role="status"></b>${audio(word,'听 '+word+' 的示范读音')}</div><p>${why}</p></div></div>`
+  <div class="phon-answer" hidden><div><b role="status"></b>${audio(word,'听 '+word+' 的示范读音')}</div><section>${why.includes('，')&&why.split('→').length>2?trainingSteps(why.split('，')):why}</section></div></div>`
  }).join('')}</details>`).join('')}
  <button class="text-button" data-drill-reset>重新练习</button></section>`;
 }
