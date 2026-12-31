@@ -366,7 +366,10 @@ function regularBuild(w,form){
  const root=m[1],parts=m[3].replace(/（[^）]*）/g,'').split(/\s*\+\s*/).map(s=>s.replaceAll('-',''));
  if(root+parts.join('')!==w)return null;
  const out=[root+'다 去掉 다，留下 '+root+'-。'];
- if(parts.length===2&&['었','았'].includes(parts[0])){
+ if(parts.length===1&&['세요','으세요'].includes(parts[0])){
+  const suffix=parts[0],mark=suffix==='세요'?'시':'으시';
+  out.push('用 -(으)시- 尊敬做动作的人。',root+' 末尾'+(mark==='시'?'没有收音':'有普通收音')+'，选 -'+mark+'-。',root+' + '+mark+' → '+root+mark+'-','礼貌结尾常用 -'+suffix+'，这里写 '+w+'。');
+ }else if(parts.length===2&&['었','았'].includes(parts[0])){
   out.push('过去标记用 -'+parts[0]+'-。',root+' + '+parts[0]+' → '+root+parts[0],root+parts[0]+' + '+parts[1]+' → '+w);
  }else if(parts.length===1&&formNotes[parts[0]]){
   out.push(formNotes[parts[0]],root+' + '+parts[0]+' → '+w);
@@ -375,8 +378,13 @@ function regularBuild(w,form){
 }
 const specialBuilds={
  '계세요':['계시다 是 있다 表示“在”的敬语。','去掉 다，留下 계시-。','词干已有敬语 시，不再加一次。','日常礼貌形式常说 계세요。'],
- '맞아주셔서':['맞다（迎接）去掉 다，留下 맞-。','맞 + 아 → 맞아','接 주다 表示为对方做，주 + 시 → 주시。','주시 + 어서 → 주셔서（ㅣ 和 ㅓ 合为 ㅕ）','맞아 + 주셔서 → 맞아주셔서'],
- '마시고':['这里是 말다（不要），不是 마시다（喝）。','말- 在 ㅅ 前去掉 ㄹ，留下 마-。','마 + 시 → 마시','마시 + 고 → 마시고'],
+ '맞아주셔서':[
+  '맞다（迎接）去掉 다，留下 맞-。','맞 的元音是 ㅏ，接 -아。','맞 + 아 → 맞아',
+  '주다 表示为别人做某事，去掉 다 留下 주-。','맞아 + 주다 → 맞아주다（欢迎、迎接）',
+  '这里是粉丝欢迎我们，用 -(으)시- 表达对粉丝的尊敬。','看最后的 주，不看前面的 맞。','주 没有收音，选 -시-。','주 + 시 → 주시-',
+  '后面要说感谢，用 -아/어서 引出感谢的原因。','시 的元音是 ㅣ，选 -어서。','주시 + 어서 → 주시어서','ㅣ 和 ㅓ 合成 ㅕ，시어 缩成 셔。','주시어서 → 주셔서','맞아 + 주셔서 → 맞아주셔서'
+ ],
+ '마시고':['这里是 말다（不要），不是 마시다（喝）。','말- 在 ㅅ 前去掉 ㄹ，留下 마-。','为尊敬听众，去掉 ㄹ 后接 -시-。마 + 시 → 마시','마시 + 고 → 마시고'],
  '공연이라고':['공연 的末尾有收音 ㄴ。','转述名词判断时，有收音用 이라고。','공연 + 이라고 → 공연이라고'],
  '힘들':['힘들다 去掉 다，留下 힘들-。','修饰 때 时用 -(으)ㄹ。','已有 ㄹ，不再重复加，写 힘들。']
 };
@@ -385,11 +393,11 @@ function honorPast(w){
   즐거우셨나요:['즐겁다 去掉 다，ㅂ 不规则变为 우，得到 즐거우-。','즐거우','나요','礼貌提问'],
   파악하셨나요:['파악하다 去掉 다，留下 파악하-。','파악하','나요','礼貌提问'],
   고생하셨다는:['고생하다（辛苦）去掉 다，留下 고생하-。','고생하','다는','转述并修饰后面的名词'],
-  응원해주셨으면:['응원하다 变成 응원해，接 주다 表示为对方应援。','응원해주','으면','表示条件或愿望']
+  응원해주셨으면:['응원하다 去掉 다，留下 응원하-。응원하 + 여 → 응원하여。하여 缩成 해，得到 응원해。接 주다 表示为别人应援，取词干 주-。응원해 + 주 → 응원해주-。','응원해주','으면','表示条件或愿望']
  }[w];
  if(!spec)return null;
  const [intro,root,end,use]=spec;
- const out=[intro,'词干以元音结尾，接敬语 -시-。',root+' + 시 → '+root+'시','加过去标记 -었-。'+root+'시 + 었 → '+root+'시었','ㅣ 和 ㅓ 合成 ㅕ，保留收音 ㅆ。',root+'시었 → '+root+'셨'];
+ const out=[intro,'用 -(으)시- 尊敬这里说到的人。词干末尾没有收音，选 -시-。',root+' + 시 → '+root+'시','加过去标记 -었-。'+root+'시 + 었 → '+root+'시었','ㅣ 和 ㅓ 合成 ㅕ，保留收音 ㅆ。',root+'시었 → '+root+'셨'];
  if(w!=='고생하셨다는')out.push(root+'셨 + '+end+' → '+w+'（'+use+'）');
  return out;
 }
@@ -596,7 +604,12 @@ function attach(el,text){
   const line=add(body,'div','');
   add(line,'strong',w+' → ['+spoken+'] · '+rr);
   const target=grammarLesson(w,form,rows[position-1]?.w,rows[position+1]?.w);
-  const build=steps(w,form);if(build.length)explain(line,'构成',build,target);
+  const build=steps(w,form);
+  if(w==='맞아주셔서'){
+   explain(line,'迎接',build.slice(0,5),9);
+   explain(line,'敬语',build.slice(5,9),24);
+   explain(line,'原因',build.slice(9),10);
+  }else if(build.length)explain(line,'构成',build,target);
   if(w==='고생하셨다는'){
    explain(line,'转述',['要修饰后面的 말（话），用 -다고 하는 的缩略形式 -다는。','고생하셨 + 다는 → 고생하셨다는','고생하셨다는 말 就是“您辛苦了”这句话。'],33);
    explain(line,'音变',['셨 的收音 ㅆ 在辅音前读 [ㄷ]，所以 셨 在这里读 [셛]。','后一个音节 다 的开头 ㄷ 受前面收音影响，紧读为 [ㄸ]。','셨다 → [셛따]，拼写仍是 셨다。'],53);
