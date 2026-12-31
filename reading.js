@@ -153,6 +153,7 @@ const forms=table(`
 있잖아요|있다 → 있- + -잖아요
 `);
 const changes=table(`
+밭|받|音节末的 ㅌ 收成 ㄷ
 옷|옫|音节末的 ㅅ 读作 ㄷ
 좋습니다|조씀니다|ㅎ 后的 ㅅ 紧音化为 ㅆ，ㅂ 遇 ㄴ 鼻音化为 ㅁ
 싶었어요|시퍼써요|连音 · ㅍ 移到 어 前，ㅆ 移到下一个 어 前
@@ -240,7 +241,7 @@ const changes=table(`
 가격이|가겨기|连音 · ㄱ 移到 이 前
 관심이|관시미|连音 · ㅁ 移到 이 前
 높아졌다고|노파젇따고|ㅍ 连到 아，졌 的 ㅆ 归为 ㄷ，ㄷ 紧音化
-있다|읻따|ㅆ 归为 ㄷ，ㄷ 紧音化为 ㄸ
+있다|읻따|셨 的收音 ㅆ 在辅音前读 [ㄷ]，后面 다 开头的 ㄷ 紧读为 [ㄸ]
 옷을|오슬|连音 · ㅅ 移到 으 前
 입어요|이버요|连音 · ㅂ 移到 어 前
 꽃이|꼬치|连音 · ㅊ 移到 이 前
@@ -328,7 +329,76 @@ const joining=table(`
 읽을|읽다 → 읽-，有双收音 ㄺ，选 -을。|읽 + 을 → 읽을。
 거예요|것 → 거（口语）。거 没有收音，接 예요 → 거예요。
 `);
+const formNotes={
+ '세요':'词干没有收音，用礼貌敬语结尾 -세요。',
+ '으세요':'词干有普通收音，用礼貌敬语结尾 -으세요。',
+ '은':'形容词词干有普通收音，用 -은 修饰后面的名词。',
+ '을':'词干有普通收音，用 -을 修饰后面的名词。',
+ '으니까':'有普通收音，用 -으니까 表示原因。',
+ '니까':'没有收音，用 -니까 表示原因。',
+ '으면':'有普通收音，用 -으면 表示条件。',
+ '면':'没有收音，用 -면 表示条件。',
+ '려고':'没有收音，用 -려고 表示目的。',
+ '면서':'没有收音，用 -면서 表示同时进行。',
+ '고':'直接接 -고，具体意思看后面接的词。',
+ '지':'接 -지，后接 않다 表示否定。',
+ '게':'接 -게，说明方式或与后面的动词搭配。',
+ '기':'接 -기，把动作当作一件事来讲。',
+ '지만':'接 -지만，表示“虽然……但是……”。',
+ '더라도':'接 -더라도，表示“即使……也……”。',
+ '느라고':'接 -느라고，说明忙着做某事造成的结果。',
+ '다고':'形容词后接 -다고，引出转述或判断。',
+ '습니다':'有普通收音，正式陈述用 -습니다。',
+ '읍시다':'有普通收音，用 -읍시다 提议一起行动。',
+ '려면':'没有收音，用 -려면 表示“如果想……”。',
+ '은데':'形容词词干有普通收音，用 -은데 交代背景。',
+ '잖아요':'用 -잖아요 提醒对方已经知道的事。',
+ '이':'接 -이，变成修饰动作的副词。',
+ '라':'接 -라，常见于 뿐만 아니라（不仅……）。',
+ '어':'词干元音是 ㅓ，选 -어。',
+ '어서':'词干元音是 ㅣ，选 -어서 表示原因。',
+ '어요':'词干末元音不是 ㅏ 或 ㅗ，接 -어요。',
+ '아요':'词干末元音是 ㅏ，接 -아요。'
+};
+function regularBuild(w,form){
+ const m=form.match(/^([가-힣]+)다 → ([가-힣]+)- \+ (.+)$/);
+ if(!m||m[1]!==m[2]||m[3].includes('→'))return null;
+ const root=m[1],parts=m[3].replace(/（[^）]*）/g,'').split(/\s*\+\s*/).map(s=>s.replaceAll('-',''));
+ if(root+parts.join('')!==w)return null;
+ const out=[root+'다 去掉 다，留下 '+root+'-。'];
+ if(parts.length===2&&['었','았'].includes(parts[0])){
+  out.push('过去标记用 -'+parts[0]+'-。',root+' + '+parts[0]+' → '+root+parts[0],root+parts[0]+' + '+parts[1]+' → '+w);
+ }else if(parts.length===1&&formNotes[parts[0]]){
+  out.push(formNotes[parts[0]],root+' + '+parts[0]+' → '+w);
+ }else return null;
+ return out;
+}
+const specialBuilds={
+ '계세요':['계시다 是 있다 表示“在”的敬语。','去掉 다，留下 계시-。','词干已有敬语 시，不再加一次。','日常礼貌形式常说 계세요。'],
+ '맞아주셔서':['맞다（迎接）去掉 다，留下 맞-。','맞 + 아 → 맞아','接 주다 表示为对方做，주 + 시 → 주시。','주시 + 어서 → 주셔서（ㅣ 和 ㅓ 合为 ㅕ）','맞아 + 주셔서 → 맞아주셔서'],
+ '마시고':['这里是 말다（不要），不是 마시다（喝）。','말- 在 ㅅ 前去掉 ㄹ，留下 마-。','마 + 시 → 마시','마시 + 고 → 마시고'],
+ '공연이라고':['공연 的末尾有收音 ㄴ。','转述名词判断时，有收音用 이라고。','공연 + 이라고 → 공연이라고'],
+ '힘들':['힘들다 去掉 다，留下 힘들-。','修饰 때 时用 -(으)ㄹ。','已有 ㄹ，不再重复加，写 힘들。']
+};
+function honorPast(w){
+ const spec={
+  즐거우셨나요:['즐겁다 去掉 다，ㅂ 不规则变为 우，得到 즐거우-。','즐거우','나요','礼貌提问'],
+  파악하셨나요:['파악하다 去掉 다，留下 파악하-。','파악하','나요','礼貌提问'],
+  고생하셨다는:['고생하다（辛苦）去掉 다，留下 고생하-。','고생하','다는','转述并修饰后面的名词'],
+  응원해주셨으면:['응원하다 变成 응원해，接 주다 表示为对方应援。','응원해주','으면','表示条件或愿望']
+ }[w];
+ if(!spec)return null;
+ const [intro,root,end,use]=spec;
+ const out=[intro,'词干以元音结尾，接敬语 -시-。',root+' + 시 → '+root+'시','加过去标记 -었-。'+root+'시 + 었 → '+root+'시었','ㅣ 和 ㅓ 合成 ㅕ，保留收音 ㅆ。',root+'시었 → '+root+'셨'];
+ if(w!=='고생하셨다는')out.push(root+'셨 + '+end+' → '+w+'（'+use+'）');
+ return out;
+}
+
 function steps(w,form){
+ if(w==='안녕하세요')return course[24].guide.rows.at(-1)[1].split('\n');
+ if(specialBuilds[w])return specialBuilds[w];
+ const polite=honorPast(w);if(polite)return polite;
+
  if(['듣다','걷다'].includes(wordData.index[w])&&['들어','들으면서','걸어요'].includes(w)){
   const root=wordData.index[w],ending={들어:'어',들으면서:'으면서',걸어요:'어요'}[w];
   const base=root==='듣다'?'들':'걸';
@@ -348,6 +418,7 @@ function steps(w,form){
   const v='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'[Math.floor((stem.charCodeAt(stem.length-1)-44032)/28)%21];
   return [stem+'다 去掉 다，留下 '+stem+'-。最后的元音是 '+v+'，选 -'+ending+'。',stem+' 有收音，直接拼写 '+stem+' + '+ending+' → '+w+'。'];
  }
+ const regular=regularBuild(w,form);if(regular)return regular;
  if(form.includes('-시- + -었-'))return [form,'敬语 시 和过去时 었 合并，ㅣ + ㅓ → ㅕ，保留 ㅆ，写作 셨。'];
  if(form.includes(' + -ㄹ →'))return [form,'词干没有收音，把 ㄹ 写到最后一个音节下方。'];
  if(form.includes(' + -ㄴ →'))return [form,'把 ㄴ 写作词干最后一个音节的收音。'];
@@ -378,7 +449,7 @@ function analyze(text){
   const a=words[i-1],b=words[i],pair=a+' '+b;
   if(/^(갈|볼|먹을|읽을|돌아갈|기다릴)$/.test(a)&&/^(수|수밖에|거예요)$/.test(b)||pair==='만날 거예요')
    boundary(i,null,rows[i].spoken.replace(/^수/,'쑤').replace(/^거/,'꺼'),'修饰名词的 -(으)ㄹ 后，ㅅ → ㅆ、ㄱ → ㄲ（紧音化）');
-  if(pair==='밭 아래')boundary(i,'바','다래','独立实词前，ㅌ → ㄷ，再连到 아래 的 아');
+  if(pair==='밭 아래'){rows[i-1].why='实词前先把 ㅌ 收成 ㄷ，再移到下一个音节。';boundary(i,'바','다래','独立实词前，ㅌ → ㄷ，再连到 아래 的 아')}
   if(pair==='잘할 뿐만')rows[i].join='뿐 本身以紧音 ㅃ 开头';
   if(pair==='것 같아요')boundary(i,null,'까타요','것 的收音后，ㄱ → ㄲ');
   if(pair==='마지막 날이니까'||pair==='마지막 노래예요')boundary(i,'마지망',null,'ㄱ 遇下一个词的 ㄴ，鼻音化为 ㅇ');
@@ -402,6 +473,8 @@ function grammarLesson(w,form,previous,next){
  if(w==='작년에'&&next==='비해'||['명으로','명에서'].includes(w))return 39;
  if(w==='주세요'&&previous!=='기다려'&&previous!=='기대해'&&previous!=='찍어')return 17;
  if(w==='있잖아요'||w==='즐기려면')return null;
+ if(w==='마시고')return 18;
+ if(w==='고생하셨다는')return 24;
  if(/입니다$/.test(w))return 3;
  if(/싶/.test(next||'')&&w.endsWith('고')||/^싶/.test(w)||/^(주세요|기다려|기대해)$/.test(w))return 9;
  if(/^있/.test(next||'')&&w.endsWith('고')||previous?.endsWith('고')&&/^있/.test(w))return 12;
@@ -422,7 +495,7 @@ function grammarLesson(w,form,previous,next){
  const groups=[
  [41,/^(높아졌다고|중요하다고)$/],[40,/^(따라|늘어남에)$/],[39,/^비해$/],[37,/더라도$/],[36,/^(뿐만|아니라|잘할)$/],[35,/^(배우게|좋아하게|됐어요)$/],[34,/느라고$/],[33,/다고$|^공연이라고$/],[32,/려고$/],[31,/^(전에|후에|출발하기|도착한)$/],[30,/면서$/],[29,/보다$/],[28,/지만$/],[27,/면$/],[25,/^(끝나지|가지|않아요|않았어요)$/],[24,/^(계세요|오세요)|셨/],[23,/^(작은|좋은|행복한)$/],[22,/^(있어요|없어요)$/],[19,/니까$/],[18,/세요$/],[13,/고$/],[7,/나요$|^어때요$/],[6,/었|았|했|갔|왔|봤|졌|웠|섰|쳤|났/],[3,/예요$|이에요$/],[1,/아요$|어요$|해요$|가요$|봐요$|와요$|셔요$|춰요$|쉬어요$/]
  ];
- if(w==='안녕하세요')return null;
+ if(w==='안녕하세요')return 24;
  return groups.find(([,re])=>re.test(w))?.[0]??null;
 }
 function soundLesson(note){
@@ -482,7 +555,10 @@ function attach(el,text){
   add(line,'strong',w+' → ['+spoken+'] · '+rr);
   const target=grammarLesson(w,form,rows[position-1]?.w,rows[position+1]?.w);
   const build=steps(w,form);if(build.length)explain(line,'构成',build,target);
-  if(why)explain(line,'音变',why,soundLesson(why));
+  if(w==='고생하셨다는'){
+   explain(line,'转述',['要修饰后面的 말（话），用 -다고 하는 的缩略形式 -다는。','고생하셨 + 다는 → 고생하셨다는','고생하셨다는 말 就是“您辛苦了”这句话。'],33);
+   explain(line,'音变',['셨 的收音 ㅆ 在辅音前读 [ㄷ]，所以 셨 在这里读 [셛]。','后一个音节 다 的开头 ㄷ 受前面收音影响，紧读为 [ㄸ]。','셨다 → [셛따]，拼写仍是 셨다。'],53);
+  }else if(why)explain(line,'音变',why,soundLesson(why));
   if(join)explain(line,'连读',join,soundLesson(join));
   if(!form&&!why&&!join)add(line,'p','按原音节读，无额外变化。');
   if(spoken.length>1)add(line,'small',Array.from(spoken,(c,i)=>c+' '+(i&&spoken[i-1].charCodeAt(0)%28===(44032+8)%28&&Math.floor((c.charCodeAt(0)-44032)/588)===5?'l'+roman(c).slice(1):roman(c))).join(' · '));

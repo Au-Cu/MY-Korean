@@ -199,8 +199,13 @@ function rulePanel(guide,details=[],i=-1){
   return text.split(/(?<=。)|，(?=[가-힣]+ (?:\+|→))/).filter(Boolean).map((x,k)=>'<span class="rule-example">'+(k===0&&i!==42?'<span class="example-cue">例如</span>':'')+mark(x)+'</span>').join('');
  };
  const mark=t=>t.replace(/\[[가-힣ㄱ-ㅎː /]+\]/g,x=>'<b class="rule-reading" lang="ko">'+x+'</b>');
+ const blocks=(guide.groups||[[0,'']]).map(([first,name],index)=>{
+  const last=guide.groups?.[index+1]?.[0]??rows.length;
+  return (name?'<h3 class="rule-group-title">'+name+'</h3>':'')+` <dl class="rule-grid ${i===42?'final-sounds':''}">${rows.slice(first,last).map(([when,how],offset)=>{const j=first+offset;return `<div class="rule-pair"><dt>${mark(when)}</dt><dd>${ruleExample(how,j)}${i>=0&&typeof bookButton==='function'?bookButton('r-'+i+'-'+(guide.keys?.[j]??j)):''}</dd></div>`}).join('')}</dl>`;
+ }).join('');
  return `<section class="rule-sheet"><div class="panel-label">${label}</div><h2>${title}</h2>
- <dl class="rule-grid ${i===42?'final-sounds':''}">${rows.map(([when,how],j)=>`<div class="rule-pair"><dt>${mark(when)}</dt><dd>${ruleExample(how,j)}${i>=0&&typeof bookButton==='function'?bookButton('r-'+i+'-'+(guide.keys?.[j]??j)):''}</dd></div>`).join('')}</dl>
+ ${blocks}
+ ${i===3?'<button class="text-button past-link" data-unit="6">“曾经是”和“曾经不是”见第 24 课</button>':''}
  ${note?'<aside>'+mark(note)+'</aside>':''}
  ${lines.length?'<details><summary>' + (i===0?'更多拼读示例':'更多例子和用法') + '</summary><ul>'+lines.map(t=>'<li>'+mark(t)+'</li>').join('')+'</ul></details>':''}</section>`
 }
