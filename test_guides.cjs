@@ -22,3 +22,7 @@ for(const c of course)for(const [condition,example] of c.guide.rows){
 assert.equal(course[2].guide.rows[0][1],'학생 + 은 → 학생은');
 assert(course[1].guide.rows[0][1].includes('좋 + 아요 → 좋아요'));
 console.log(course.flatMap(c=>c.guide.rows).length,'rule examples checked');
+
+for(const c of course)c.guide.rows.forEach(([,example],j)=>{
+ if(example.includes('\n'))assert(c.guide.leads?.[j]?.trim(),c.title+' needs an introduction for step '+j);
+});

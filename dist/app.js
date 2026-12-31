@@ -181,19 +181,25 @@ function concertRule(i,detail){
   ['先找比较基准，再听判断',['比较基准 · 用 보다','어제 + 보다 → 어제보다（比昨天）'],['形容词 · 无收音加 ㄴ，普通收音加 은，ㄹ 换成 ㄴ','좋 + 은 → 좋은。좋은 것 같아요'],['描述正在做的事 · 用 는','노래하 + 는 → 노래하는。노래하는 것 같아요。ㄹ 遇 ㄴ 脱落，如 살다 → 사는 것 같아요']]
  ];
  const [title,...rows]=cards[i];
- return rulePanel({title,rows},[detail]);
+ const leads={
+  0:course[1].guide.leads,
+  2:{0:'以 가다（去）为例',2:'以 하다（做）为例'},
+  3:{2:'以 부르다（唱）为例'},
+  4:{2:course[9].guide.leads[3]}
+ }[i];
+ return rulePanel({title,rows,leads},[detail]);
 }
 function rulePanel(guide,details=[],i=-1){
  const {title,rows,note}=guide;
  const lines=details.filter(Boolean).flatMap(t=>t.match(/[^。；]+[。；]?/g)||[]).filter(t=>t.trim());
  const label=i===0?'音节拆解':i>=42?'读音对照':i>=0?'用法对照':'句型拆解';
- const ruleExample=text=>{
-  if(text.includes('\n'))return '<ol class="derive">'+text.split('\n').map(x=>'<li>'+mark(x)+'</li>').join('')+'</ol>';
-  return text.split(/(?<=。)|，(?=[가-힣]+ (?:\+|→))/).filter(Boolean).map(x=>'<span class="rule-example">'+mark(x)+'</span>').join('');
+ const ruleExample=(text,j)=>{
+  if(text.includes('\n'))return '<div class="rule-lead">'+(guide.leads?.[j]||'例如')+'</div><ol class="derive">'+text.split('\n').map(x=>'<li>'+mark(x)+'</li>').join('')+'</ol>';
+  return text.split(/(?<=。)|，(?=[가-힣]+ (?:\+|→))/).filter(Boolean).map((x,k)=>'<span class="rule-example">'+(k===0&&i!==42?'<span class="example-cue">例如</span>':'')+mark(x)+'</span>').join('');
  };
  const mark=t=>t.replace(/\[[가-힣ㄱ-ㅎː /]+\]/g,x=>'<b class="rule-reading" lang="ko">'+x+'</b>');
  return `<section class="rule-sheet"><div class="panel-label">${label}</div><h2>${title}</h2>
- <dl class="rule-grid ${i===42?'final-sounds':''}">${rows.map(([when,how],j)=>`<div class="rule-pair"><dt>${mark(when)}</dt><dd>${ruleExample(how)}${i>=0&&typeof bookButton==='function'?bookButton('r-'+i+'-'+j):''}</dd></div>`).join('')}</dl>
+ <dl class="rule-grid ${i===42?'final-sounds':''}">${rows.map(([when,how],j)=>`<div class="rule-pair"><dt>${mark(when)}</dt><dd>${ruleExample(how,j)}${i>=0&&typeof bookButton==='function'?bookButton('r-'+i+'-'+j):''}</dd></div>`).join('')}</dl>
  ${note?'<aside>'+mark(note)+'</aside>':''}
  ${lines.length?'<details><summary>' + (i===0?'更多拼读示例':'更多例子和用法') + '</summary><ul>'+lines.map(t=>'<li>'+mark(t)+'</li>').join('')+'</ul></details>':''}</section>`
 }

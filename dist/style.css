@@ -196,3 +196,7 @@ body:has(.lesson-drawer[open]){overflow:hidden}
 .reading-note>span:first-child{color:#716981;margin-right:10px}
 .reading-note a[data-explain]{color:#504364;text-decoration-color:#c3b2ea}
 .reading-note a[data-explain] li{text-decoration:underline;text-decoration-color:#c3b2ea;text-underline-offset:3px}
+
+.rule-lead{margin:5px 0 8px;line-height:1.6;color:#514963;word-break:normal}
+.example-cue{display:inline-block;color:#796997;font-size:.9em;margin-right:.55em}
+.rule-pair dd:has(.rule-lead){word-break:normal}
