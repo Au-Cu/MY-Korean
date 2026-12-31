@@ -17,7 +17,7 @@ if(process.env.PREVIEW)await p.locator('.lex-card').screenshot({path:'.wrangler/
 await p.click('.lex-card form button');await p.locator('.lex-card').waitFor({state:'detached'});
 await p.locator('.reading-steps summary').first().click();
 const greeting=p.locator('.reading-steps [data-explain="24"]').first();
-assert.equal(await greeting.locator('li').count(),5);
+assert.equal(await greeting.locator('li').count(),7);
 await greeting.click();assert.equal(await p.evaluate(()=>lessonNumber(state.unit)),42);
 await p.click('.return-example');
 await p.evaluate(()=>openLexCard('지금','지금','',true));
@@ -32,6 +32,12 @@ assert.match(sections[0][1],/고생하시었 → 고생하셨/);
 assert.match(sections[1][1],/다고 하는/);
 assert.match(sections[2][1],/셛따/);
 assert.equal(await p.evaluate(()=>cardOrigin('강이','강이',true).includes('江')),true);
+const thanks=await p.evaluate(()=>{
+ const el=document.createElement('div');readingSteps.attach(el,'이렇게 반갑게 맞아주셔서 너무너무 감사합니다.');
+ return [...el.querySelectorAll('.reading-note a')].map(a=>[a.dataset.explain,a.textContent]);
+});
+for(const [id,t] of [['9','맞아주다'],['24','주 + 시 → 주시-'],['10','주시어서 → 주셔서']])
+ assert(thanks.some(([i,s])=>i===id&&s.includes(t)),t);
 const connected=await p.evaluate(()=>{
  const el=document.createElement('div');
  readingSteps.attach(el,'즐기려면 안전하게 즐겨야 되겠죠?');
