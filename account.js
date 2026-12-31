@@ -68,6 +68,12 @@ function bookEntries(){
  // Expand pre-split bookmarks once in memory. The next edit saves the individual IDs.
  for(const [id,time] of [...saved]){
   const [kind,n,j]=id.split('-');
+  const moved={'r-3-3':['r-6-130','r-6-131'],'r-3-130':['r-6-130'],'r-3-131':['r-6-131']}[id];
+  if(Array.isArray(moved)){
+   saved.delete(id);
+   for(const dest of moved)if(!saved.has(dest))saved.set(dest,time);
+   continue;
+  }
   const children=kind==='r'&&course[n]?.guide?.split?.[j];
   if(!children)continue;
   saved.delete(id);
@@ -111,7 +117,9 @@ function collectBook(){
  for(const [id,time] of bookEntries()){
   const [kind,n,j]=id.split('-'),card=kind==='k'&&savedLex(id),item=kind==='k'?card:({w:words,g:grammar,c:course,r:course,e:course,p:course})[kind][n];if(!item)continue;
 
-  const pair=item.guide?.rows[item.guide.keys?item.guide.keys.indexOf(Number(j)):j];
+  const rowIndex=item.guide?.keys?item.guide.keys.indexOf(Number(j)):Number(j);
+  const pair=item.guide?.rows[rowIndex];
+  const section=item.guide?.groups?.filter(([start])=>start<=rowIndex).at(-1)?.[1];
   if(kind==='r'&&!pair)continue;
   const focused=kind==='e'&&focusedEndings[+n]?.[+j-20];
   const drill=kind==='e'&&(focused||endingChoices()[j]);
@@ -119,7 +127,7 @@ function collectBook(){
   if(kind==='e'&&!drill)continue;
   const phon=kind==='p'&&soundTasks.get(id);
   if(kind==='p'&&!phon)continue;
-  const title=card?card.title:phon?phon.word+' · '+item.title:focused?focused[0]+' · '+item.title:drill?drill[0]+' · '+(+n===6?'过去式':'礼貌现在式')+' · '+(legacy?course[1]:item).title:kind==='r'?item.title+' · '+pair.join(' ｜ '):kind==='c'?item.title:item[1]+' · '+item[3];
+  const title=card?card.title:phon?phon.word+' · '+item.title:focused?focused[0]+' · '+item.title:drill?drill[0]+' · '+(+n===6?'过去式':'礼貌现在式')+' · '+(legacy?course[1]:item).title:kind==='r'?item.title+' · '+(section?section+' · ':'')+pair.join(' ｜ '):kind==='c'?item.title:item[1]+' · '+item[3];
   const jump=()=>{elBy('book').close();if(card)return card.open();if(['c','r','e','p'].includes(kind)){state.mode='system';state.unit=legacy?1:+n;state.page='system';render();window.scrollTo(0,0);if(kind==='r'||kind==='e'||kind==='p'){const btn=document.querySelector('.bookbtn[data-book="'+(legacy?'e-1-'+j:id)+'"]');const group=btn?.closest('details');if(group)group.open=true;btn?.focus({preventScroll:true});btn?.closest('.rule-pair,.end-row,.phon-question')?.scrollIntoView({block:'center'})}}else{
    state.mode='concert';go(kind==='w'?'words':'grammar');document.querySelector('.bookbtn[data-book="'+id+'"]')?.closest('article')?.scrollIntoView({block:'center'});
   }};

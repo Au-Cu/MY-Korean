@@ -1,0 +1,37 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({channel:'msedge'});
+try{
+const p=await b.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true});
+p.setDefaultTimeout(4500);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.goto(process.argv[2]||require('url').pathToFileURL(process.cwd()+'/dist/index.html').href);
+await p.evaluate(()=>{state.mode='system';state.unit=3;state.page='system';render()});
+assert.deepEqual(await p.locator('.rule-group-title').allTextContents(),['是 · 이다','不是 · 아니다']);
+assert(!/이었어요|였어요|아니었어요/.test(await p.locator('.rule-sheet').textContent()));
+if(process.env.PREVIEW)await p.locator('.rule-sheet').screenshot({path:'.wrangler/group.png'});
+await p.click('.past-link');assert.equal(await p.evaluate(()=>state.unit),6);
+assert.match(await p.locator('.rule-grid').last().textContent(),/아니었어요/);
+await p.evaluate(()=>{state.unit=3;render()});
+await p.locator('.auto-live-example .lookup').first().click();
+assert.match(await p.locator('.lex-hanja').textContent(),/안녕하다.*安寧/);
+if(process.env.PREVIEW)await p.locator('.lex-card').screenshot({path:'.wrangler/origin.png'});
+await p.click('.lex-card form button');
+await p.locator('.reading-steps summary').first().click();
+const greeting=p.locator('.reading-steps [data-explain="24"]').first();
+assert.equal(await greeting.locator('li').count(),5);
+await greeting.click();assert.equal(await p.evaluate(()=>lessonNumber(state.unit)),42);
+await p.click('.return-example');
+await p.evaluate(()=>openLexCard('지금','지금','',true));
+assert.match(await p.locator('.lex-hanja').textContent(),/只今/);
+assert.equal(await p.evaluate(()=>cardOrigin('이','이',false)),'');
+const sections=await p.evaluate(()=>{
+ const el=document.createElement('div');readingSteps.attach(el,'고생하셨다는 말을');
+ return [...el.querySelectorAll('.reading-note a')].map(a=>[a.dataset.explain,a.textContent]);
+});
+assert.deepEqual(sections.slice(0,3).map(s=>s[0]),['24','33','53']);
+assert.match(sections[0][1],/고생하시었 → 고생하셨/);
+assert.match(sections[1][1],/다고 하는/);
+assert.match(sections[2][1],/셛따/);
+assert.equal(await p.evaluate(()=>cardOrigin('강이','강이',true).includes('江')),true);
+assert.deepEqual(errors,[]);
+console.log('Lesson groups, past link, honorific and Hanja cards OK');
+}finally{await b.close()}})();
