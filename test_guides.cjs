@@ -11,3 +11,14 @@ for(const pair of [['ㅎ','조아요'],['ㄷ','구지'],['ㅌ','바치'],['ㅇ',
 console.log('Checked structured rules in',course.length,'lessons');
 
 assert.doesNotMatch(JSON.stringify(course[0]),/词尾|助词|词干|은 \/ 는|아요|어요/);
+
+for(const c of course)for(const [condition,example] of c.guide.rows){
+ assert(condition.includes(' · '),c.title+' missing condition or rule: '+condition);
+ for(const step of example.split(/[。\n，]/)){
+  assert(!/^(接|用|加|改成|换成|保留|先去|去掉).* → /.test(step),c.title+' rule used as operand: '+step);
+  assert(step.split(' → ').length<=2,c.title+' chained transformations: '+step);
+ }
+}
+assert.equal(course[2].guide.rows[0][1],'학생 + 은 → 학생은');
+assert(course[1].guide.rows[0][1].includes('좋 + 아요 → 좋아요'));
+console.log(course.flatMap(c=>c.guide.rows).length,'rule examples checked');

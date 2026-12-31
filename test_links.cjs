@@ -16,6 +16,25 @@ try{
  }
  assert.equal(await p.locator('.rule-pair .derive').count(),4);
  if(process.env.PREVIEW)await box.screenshot({path:'.wrangler/detail.png'});
+ const audit=await p.evaluate(()=>{
+  const problems=[];
+  for(let i=0;i<8;i++){
+   const d=document.createElement('div');d.innerHTML=concertRule(i,'');
+   for(const r of d.querySelectorAll('dt'))if(!r.textContent.includes(' · '))problems.push(r.textContent);
+  }
+  for(const page of ['words','grammar','builder','system']){
+   state.mode=['words','grammar'].includes(page)?'concert':'system';state.page=page;
+   for(const unit of page==='system'?lessonOrder:[null]){
+    state.unit=unit;render();
+    for(const a of document.querySelectorAll('[data-explain]')){
+     if(!course[+a.dataset.explain]||a.textContent.includes('↗')||getComputedStyle(a,'::after').content.includes('↗'))problems.push(a.textContent);
+    }
+    for(const r of document.querySelectorAll('.rule-pair'))if(!r.querySelector('dd').textContent.trim())problems.push(r.textContent);
+   }
+  }
+  return problems;
+ });
+ assert.deepEqual(audit,[]);
  assert.deepEqual(errors,[]);
  console.log('Grammar links, steps and return position passed');
 }finally{await b.close()}})();
