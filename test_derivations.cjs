@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');
+const fs=require('fs'),vm=require('vm'),course=vm.runInNewContext(fs.readFileSync('dist/curriculum.js','utf8')+';course'),r=vm.runInNewContext(fs.readFileSync('dist/reading.js','utf8').replace('return {analyze','return {orderedSteps,analyze')+';readingSteps',{wordData:require('./card-data.json'),course});let a=new Map;for(let t of require('./word-source.cjs').texts)for(let {w,form} of r.analyze(t)){let s=r.steps(w,form);assert(!/undefined|null|→.*→/.test(r.orderedSteps(s).map(x=>x.replace(/（[^）]*）/g,'')).join('\n')),w);assert(!/^.*다 → .*?- \+ -/.test(s[0]),w);a.set(w,s)};
+console.log(a.size,'forms checked');

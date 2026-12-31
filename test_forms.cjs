@@ -32,6 +32,13 @@ assert.match(sections[0][1],/고생하시었 → 고생하셨/);
 assert.match(sections[1][1],/다고 하는/);
 assert.match(sections[2][1],/셛따/);
 assert.equal(await p.evaluate(()=>cardOrigin('강이','강이',true).includes('江')),true);
+const connected=await p.evaluate(()=>{
+ const el=document.createElement('div');
+ readingSteps.attach(el,'즐기려면 안전하게 즐겨야 되겠죠?');
+ return [...el.querySelectorAll('.reading-note a')].map(a=>[a.dataset.explain,a.textContent]);
+});
+for(const [id,term] of [['27','즐기어야'],['7','되겠지요'],['53','되겓쪼'],['27','注意安全']])
+ assert(connected.some(([i,t])=>i===id&&t.includes(term)),term);
 assert.deepEqual(errors,[]);
 console.log('Lesson groups, past link, honorific and Hanja cards OK');
 }finally{await b.close()}})();
