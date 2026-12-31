@@ -145,13 +145,21 @@ const cardHanja=new Map(`안녕하세요 安寧 안녕하다
 시계 時計`.split('\n').map(row=>{
  const [lemma,chars,part]=row.split(' ');return [lemma.replaceAll('_',' '),{chars,part}];
 }));
+const cardEnglish=new Map(Object.entries({
+ 디자인:'design',멜로디:'melody',팬:'fan',컨디션:'condition',텐션:'tension',투어:'tour'
+}));
+function originLine(label,value,lang,prefix=''){
+ return '<div class="lex-origin"><span class="origin-tag">'+label+'</span>'+prefix+'<b lang="'+lang+'">'+value+'</b></div>';
+}
 function cardOrigin(key,word,head,line=''){
+ if(key==='마이')return originLine('专名','MY','en');
+ if(cardEnglish.has(key))return originLine('英源词',cardEnglish.get(key),'en');
  if(key==='이'&&!head)return '';
  const entry=key==='수'&&(word==='수가'||line.includes('관객 수'))?{chars:'數'}:key==='한 장'?{chars:'張',part:'장'}:cardHanja.get(key);
  if(!entry)return '';
  const part=entry.part||key.replace(/(하다|되다)$/,'');
  const prefix=key==='안녕하세요'?'原形 <b lang="ko">안녕하다</b> · ':part!==key?'<b lang="ko">'+part+'</b> · ':'';
- return '<div class="lex-hanja">'+prefix+'汉字 <b lang="ko">'+entry.chars+'</b></div>';
+ return originLine('汉源词',entry.chars,'ko',prefix?'<span>'+prefix+'</span>':'');
 }
 function cardView(key,word,line,head){
  const [rr,base,...forms]=wordData.cards[key];
@@ -204,7 +212,7 @@ function openLexCard(key,word,line,head,drill){
  const src=dialog.querySelector('.lex-source');if(src)src.textContent=line;
  if(typeof bookButton==='function'){
   const id=lexBookmark(word,head,line);
-  (dialog.querySelector('.lex-hanja')||dialog.querySelector('h2')).insertAdjacentHTML('afterend',bookButton(id));
+  (dialog.querySelector('.lex-origin')||dialog.querySelector('h2')).insertAdjacentHTML('afterend',bookButton(id));
  }
  document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove());
  dialog.addEventListener('click',e=>{

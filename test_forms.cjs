@@ -12,16 +12,16 @@ await p.click('.past-link');assert.equal(await p.evaluate(()=>state.unit),6);
 assert.match(await p.locator('.rule-grid').last().textContent(),/아니었어요/);
 await p.evaluate(()=>{state.unit=3;render()});
 await p.locator('.auto-live-example .lookup').first().click();
-assert.match(await p.locator('.lex-hanja').textContent(),/안녕하다.*安寧/);
+assert.match(await p.locator('.lex-origin').textContent(),/안녕하다.*安寧/);
 if(process.env.PREVIEW)await p.locator('.lex-card').screenshot({path:'.wrangler/origin.png'});
-await p.click('.lex-card form button');
+await p.click('.lex-card form button');await p.locator('.lex-card').waitFor({state:'detached'});
 await p.locator('.reading-steps summary').first().click();
 const greeting=p.locator('.reading-steps [data-explain="24"]').first();
 assert.equal(await greeting.locator('li').count(),5);
 await greeting.click();assert.equal(await p.evaluate(()=>lessonNumber(state.unit)),42);
 await p.click('.return-example');
 await p.evaluate(()=>openLexCard('지금','지금','',true));
-assert.match(await p.locator('.lex-hanja').textContent(),/只今/);
+assert.match(await p.locator('.lex-origin').textContent(),/只今/);
 assert.equal(await p.evaluate(()=>cardOrigin('이','이',false)),'');
 const sections=await p.evaluate(()=>{
  const el=document.createElement('div');readingSteps.attach(el,'고생하셨다는 말을');
@@ -39,6 +39,14 @@ const connected=await p.evaluate(()=>{
 });
 for(const [id,term] of [['27','즐기어야'],['7','되겠지요'],['53','되겓쪼'],['27','注意安全']])
  assert(connected.some(([i,t])=>i===id&&t.includes(term)),term);
+await p.click('.lex-card form button');await p.locator('.lex-card').waitFor({state:'detached'});
+for(const [word,origin] of Object.entries({디자인:'design',멜로디도:'melody',투어의:'tour',팬:'fan',컨디션:'condition',텐션이:'tension',마이예요:'MY',지금:'只今',오늘:''})){
+ await p.evaluate(w=>openLexCard(wordData.index[w],w,'',false),word);
+ const tag=origin==='MY'?'专名':origin==='只今'?'汉源词':origin?'英源词':'';
+ assert.equal((await p.locator('.lex-origin').allTextContents()).join(''),tag+origin,word);
+ assert(await p.locator('.lex-card').evaluate(e=>e.scrollWidth<=e.clientWidth));
+ await p.click('.lex-card form button');await p.locator('.lex-card').waitFor({state:'detached'});
+}
 assert.deepEqual(errors,[]);
 console.log('Lesson groups, past link, honorific and Hanja cards OK');
 }finally{await b.close()}})();

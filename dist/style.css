@@ -203,4 +203,4 @@ body:has(.lesson-drawer[open]){overflow:hidden}
 
 .rule-sheet .rule-group-title{font-size:17px;line-height:1.5;color:#322849;margin:22px 0 10px}.rule-sheet .past-link{white-space:normal;text-align:left;padding:10px 0;line-height:1.6}
 
-.lex-card h2:has(+.lex-hanja){margin-bottom:5px}.lex-hanja{font-size:14px;line-height:1.65;color:#716687;text-align:center;margin:0 auto 13px}.lex-hanja b{font-size:16px;font-weight:600;color:#513990;white-space:nowrap}
+.lex-card h2:has(+.lex-origin){margin-bottom:5px}.lex-origin{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 7px;font-size:14px;line-height:1.65;color:#716687;text-align:center;margin:0 auto 13px}.origin-tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;color:#594393;background:#f0ecff;white-space:nowrap}.lex-origin b{font-size:16px;font-weight:600;color:#513990;white-space:nowrap}
